@@ -13,6 +13,11 @@ public sealed record AppSettings
     public bool Animate { get; init; } = true;
     public bool AlwaysOnTop { get; init; }
     public bool OpenWithGame { get; init; }
+    public bool ShowEarly { get; init; } = true;
+    public bool AlertOnEarly { get; init; }
+    public bool ShowWowhead { get; init; } = true;
+    public decimal MinProfitGold { get; init; } = 5;
+    public decimal MinReturn { get; init; } = 20;
     public string? WindowPlacement { get; init; }
 }
 

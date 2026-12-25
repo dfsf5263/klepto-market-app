@@ -94,9 +94,10 @@ public partial class MainWindow : Window
 
     private void ShowScreen()
     {
+        OpportunitiesScreen.Visibility = _main.Screen == Screen.Opportunities ? Visibility.Visible : Visibility.Collapsed;
         MonitorScreen.Visibility = _main.Screen == Screen.Monitor ? Visibility.Visible : Visibility.Collapsed;
         SettingsScreen.Visibility = _main.Screen == Screen.Settings ? Visibility.Visible : Visibility.Collapsed;
-        foreach (var (tab, screen) in new[] { (MonitorTab, Screen.Monitor), (SettingsTab, Screen.Settings) })
+        foreach (var (tab, screen) in new[] { (OpportunitiesTab, Screen.Opportunities), (MonitorTab, Screen.Monitor), (SettingsTab, Screen.Settings) })
             tab.Background = _main.Screen == screen ? (Brush)FindResource("Raised") : Brushes.Transparent;
     }
 

@@ -15,4 +15,4 @@ The Windows app for the private KleptoMarket Collector. This repo is public.
 - Library versions go in `Directory.Packages.props`.
 - Docs and comments describe only the current state. Git is the history.
 - Commit messages follow Conventional Commits. Releases are `chore(release): <version>`.
-- Ask before pushing or publishing a release.
+- Finished, tested work may be pushed to `main`. Ask before publishing a release.

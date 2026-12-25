@@ -20,18 +20,28 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial bool AlwaysOnTop { get; set; }
     [ObservableProperty] public partial bool StartAtSignIn { get; set; }
     [ObservableProperty] public partial bool OpenWithGame { get; set; }
+    [ObservableProperty] public partial bool AlertOnEarly { get; set; }
+    [ObservableProperty] public partial bool ShowWowhead { get; set; }
 
     public SettingsViewModel(MainViewModel main)
     {
         _main = main;
         var s = main.Settings;
         (Server, Animate, AlwaysOnTop, HasSavedToken) = (s.Server ?? "", s.Animate, s.AlwaysOnTop, SettingsStore.Unprotect(s.ProtectedToken) is not null);
+        (AlertOnEarly, ShowWowhead) = (s.AlertOnEarly, s.ShowWowhead);
         (StartAtSignIn, OpenWithGame) = (SignInStart.OpensWindow, s.OpenWithGame);
         _ready = true;
     }
 
     partial void OnAnimateChanged(bool value) { if (_ready) _main.Settings = _main.Settings with { Animate = value }; }
     partial void OnAlwaysOnTopChanged(bool value) { if (_ready) _main.Settings = _main.Settings with { AlwaysOnTop = value }; }
+    partial void OnShowWowheadChanged(bool value)
+    {
+        if (!_ready) return;
+        _main.Settings = _main.Settings with { ShowWowhead = value };
+        _main.Opportunities.ChooseCard();
+    }
+    partial void OnAlertOnEarlyChanged(bool value) { if (_ready) _main.Settings = _main.Settings with { AlertOnEarly = value }; }
     partial void OnStartAtSignInChanged(bool value) { if (_ready) SignInStart.Set(value, OpenWithGame); }
     partial void OnOpenWithGameChanged(bool value)
     {

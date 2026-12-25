@@ -49,6 +49,10 @@ public sealed class CollectorClient : IDisposable
 
     public Task<StatusInfo> GetStatusAsync(CancellationToken ct) => GetAsync<StatusInfo>("/api/status", ct);
 
+    /// <summary>Every deal of at least this profit (in copper) and return, however uncertain.</summary>
+    public Task<Opportunities> GetOpportunitiesAsync(long minProfit, decimal minReturn, CancellationToken ct) =>
+        GetAsync<Opportunities>(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"/api/opportunities?minConfidence=Low&limit=1000&minProfit={minProfit}&minReturn={minReturn}"), ct);
+
     /// <summary>Opens the live connection. <paramref name="closed"/> is called if it drops.</summary>
     public async Task<IAsyncDisposable> ListenAsync(Action<LiveUpdate> update, Action closed, CancellationToken ct)
     {

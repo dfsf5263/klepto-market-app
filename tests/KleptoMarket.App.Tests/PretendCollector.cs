@@ -21,6 +21,9 @@ public sealed class PretendCollector : IAsyncDisposable
     public int DataVersion { get; set; } = Compatibility.DataVersion;
     public string Status { get; set; } = Samples.Text("status");
     public int StatusReads;
+    public Opportunities Deals { get; set; } = new(0, []);
+    public string? DealsQuery { get; private set; }
+    public bool DealsFail { get; set; }
     public Uri Address => new(_app.Urls.Single());
 
     private PretendCollector(int port)
@@ -41,6 +44,11 @@ public sealed class PretendCollector : IAsyncDisposable
         {
             Interlocked.Increment(ref StatusReads);
             return Results.Text(Status, "application/json");
+        });
+        _app.MapGet("/api/opportunities", (HttpRequest request) =>
+        {
+            DealsQuery = request.QueryString.Value;
+            return DealsFail ? Results.StatusCode(500) : Results.Json(Deals, CollectorJson.Options);
         });
         _app.MapHub<LiveHub>("/api/live");
     }

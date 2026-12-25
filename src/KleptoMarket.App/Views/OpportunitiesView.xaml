@@ -1,0 +1,88 @@
+<UserControl x:Class="KleptoMarket.App.Views.OpportunitiesView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:KleptoMarket.App.Views"
+             xmlns:c="clr-namespace:KleptoMarket.App.Collector">
+  <UserControl.Resources>
+    <Style x:Key="Cell" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+  </UserControl.Resources>
+  <DockPanel Margin="18,14,6,0">
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+      <WrapPanel Margin="0,0,14,8">
+        <RadioButton Content="All" IsChecked="True" Command="{Binding OnlyCommand}"/>
+        <RadioButton Content="Flips" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.Flip}"/>
+        <RadioButton Content="Blackwater to Alliance" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.BlackwaterToAlliance}"/>
+        <RadioButton Content="Vendor" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.Vendor}"/>
+        <RadioButton Content="Weekly" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.Weekly}"/>
+      </WrapPanel>
+      <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+        <TextBlock Style="{StaticResource Label}" Text="Find" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBox Width="130" Padding="6,4" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+        <TextBlock Style="{StaticResource Label}" Text="Profit at least" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBox Width="50" Padding="6,4" Text="{Binding MinProfit, UpdateSourceTrigger=PropertyChanged, Delay=600}"/>
+        <TextBlock Style="{StaticResource Label}" Text="gold, return" VerticalAlignment="Center" Margin="6,0"/><TextBox Width="44" Padding="6,4" Text="{Binding MinReturn, UpdateSourceTrigger=PropertyChanged, Delay=600}"/>
+        <TextBlock Style="{StaticResource Label}" Text="%" VerticalAlignment="Center" Margin="4,0,0,0"/>
+      </StackPanel>
+      <CheckBox Content="Show early and uncertain deals" IsChecked="{Binding ShowEarly}" VerticalAlignment="Center" Margin="0,0,14,8" ToolTip="Deals the Collector has too little history to be sure of"/>
+      <TextBlock Style="{StaticResource Label}" Text="{Binding Summary}" VerticalAlignment="Center" Margin="0,0,0,8"/>
+    </WrapPanel>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="310"/></Grid.ColumnDefinitions>
+      <DataGrid ItemsSource="{Binding Lines}" SelectedItem="{Binding Selected}" Margin="0,0,12,12">
+        <DataGrid.RowStyle><Style TargetType="DataGridRow">
+          <Setter Property="Foreground" Value="{StaticResource Text}"/><Setter Property="Background" Value="Transparent"/>
+          <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridRow">
+            <Grid>
+              <Border x:Name="Back" Background="Transparent"/>
+              <Border x:Name="Flash" Background="{StaticResource Blue}" Opacity="0"/>
+              <Border x:Name="Mark" Width="3" HorizontalAlignment="Left" Background="Transparent"/>
+              <Border BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1"><DataGridCellsPresenter/></Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Back" Property="Background" Value="{StaticResource Surface}"/></Trigger>
+              <DataTrigger Binding="{Binding IsNew}" Value="True"><Setter TargetName="Back" Property="Background" Value="#33F2C14E"/><Setter TargetName="Mark" Property="Background" Value="{StaticResource Gold}"/></DataTrigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Back" Property="Background" Value="{StaticResource Raised}"/></Trigger>
+              <DataTrigger Binding="{Binding IsChanged}" Value="True"><DataTrigger.EnterActions><BeginStoryboard><Storyboard>
+                <DoubleAnimation Storyboard.TargetName="Flash" Storyboard.TargetProperty="Opacity" From="0.4" To="0" Duration="0:0:3"/>
+              </Storyboard></BeginStoryboard></DataTrigger.EnterActions></DataTrigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate></Setter.Value></Setter>
+        </Style></DataGrid.RowStyle>
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="#" Binding="{Binding Rank}" Width="46" ElementStyle="{StaticResource Label}"/>
+          <DataGridTextColumn Header="Item" Binding="{Binding Name}" Width="*" MinWidth="110" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTextColumn Header="Type" Binding="{Binding ShortType}" Width="88" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTextColumn Header="Cost" Binding="{Binding Cost}" SortMemberPath="Deal.Cost" Width="105" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTextColumn Header="Profit" Binding="{Binding Profit}" SortMemberPath="Deal.Profit" Width="105" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTextColumn Header="Return" Binding="{Binding Return}" SortMemberPath="Deal.ReturnPercent" Width="72" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTextColumn Header="Sells in" Binding="{Binding Speed}" SortMemberPath="SpeedOrder" Width="92" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTextColumn Header="Sure" Binding="{Binding Deal.Confidence}" Width="72" ElementStyle="{StaticResource Cell}"/>
+        </DataGrid.Columns>
+      </DataGrid>
+      <TextBlock Text="{Binding Empty}" Margin="8,48,20,0" TextWrapping="Wrap" IsHitTestVisible="False" Style="{StaticResource Label}"/>
+      <DockPanel Grid.Column="1">
+      <v:ItemCard DockPanel.Dock="Top" ItemId="{Binding CardItem}" Margin="0,0,18,0"/>
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border Padding="16" Margin="0,0,6,12" DataContext="{Binding Selected}">
+          <Border.Style><Style TargetType="Border" BasedOn="{StaticResource Card}"><Style.Triggers><DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style>
+          <StackPanel>
+            <TextBlock Style="{StaticResource Heading}" Text="{Binding Name}" TextWrapping="Wrap" Margin="0,0,0,2"/>
+            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,12"><Run Text="{Binding Type, Mode=OneWay}"/>, <Run Text="{Binding Deal.Confidence, Mode=OneWay}"/> confidence</TextBlock>
+            <ItemsControl ItemsSource="{Binding Facts}"><ItemsControl.ItemTemplate><DataTemplate>
+              <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="110"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource Label}" Text="{Binding Label}"/><TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap"/></Grid>
+            </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            <Button Content="Open on Wowhead" Command="{Binding OpenWowheadCommand}" HorizontalAlignment="Left" Margin="0,6,0,4" ToolTip="Opens the item's page in your browser"/>
+            <TextBlock Text="Why" FontWeight="SemiBold" Margin="0,8,0,4"/>
+            <TextBlock Text="{Binding Deal.Reason}" TextWrapping="Wrap"/>
+            <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding Deal.Warnings.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+              <TextBlock Text="Be careful" FontWeight="SemiBold" Margin="0,14,0,4"/>
+              <ItemsControl ItemsSource="{Binding Deal.Warnings}"><ItemsControl.ItemTemplate><DataTemplate>
+                <DockPanel Margin="0,0,0,5"><TextBlock Style="{StaticResource Label}" Text="&#x2022;" Margin="0,0,7,0"/><TextBlock Style="{StaticResource Label}" Text="{Binding}" TextWrapping="Wrap"/></DockPanel>
+              </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </ScrollViewer>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</UserControl>

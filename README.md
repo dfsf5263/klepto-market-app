@@ -8,7 +8,11 @@ It is made to sit on a second monitor and never sends Windows notifications. The
 - **Gold:** a deal was found, until you click the top of the window
 - **Grey:** the connection or the data needs attention
 
+Opportunities lists the deals, best first, with the reason and any warnings for each. Monitor shows whether the Collector is healthy.
+
 Closing the window keeps the app in the tray, by the clock. To quit, right-click its icon there.
+
+The item box beside a deal comes from Wowhead's own embed script. It can be turned off in Settings.
 
 ## Build
 

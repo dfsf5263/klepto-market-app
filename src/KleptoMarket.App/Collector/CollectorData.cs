@@ -34,3 +34,22 @@ public sealed record StoredSnapshot(int HouseId, DateTimeOffset TakenAt, DateTim
 public sealed record Gap(int HouseId, DateTimeOffset LastBefore, DateTimeOffset FirstAfter);
 public sealed record SalesProgress(int HouseId, DateTimeOffset CountedTo, double HoursSeen);
 public sealed record HistorySize(long DaysOfData, DateTimeOffset? Oldest, DateTimeOffset? Newest, long DatabaseBytes);
+
+public enum DealType { Flip, BlackwaterToAlliance, Vendor, Weekly }
+public enum Confidence { Low, Medium, High }
+public enum TimeToSell { Unknown, WithinADay, OneToThreeDays, ThreeToSevenDays, OverAWeek }
+
+/// <summary>Deals, best first. <c>Total</c> can be more than the number sent.</summary>
+public sealed record Opportunities(long Total, IReadOnlyList<FoundDeal> Deals);
+public sealed record FoundDeal(int BuyAtHouse, string? Name, DateTimeOffset FirstSeen, Deal Deal)
+{
+    public DealKey Key => new(BuyAtHouse, Deal.Type, Deal.Item);
+}
+public sealed record DealKey(int House, DealType Type, ItemKey Item);
+public sealed record ItemKey(int ItemId, string Variant);
+
+/// <summary>Money is copper. Prices are per unit; cost and profit are for all the units.</summary>
+public sealed record Deal(DealType Type, ItemKey Item, int Units, long LowestPrice, long HighestPrice, long Cost, long SellPrice, long Profit,
+    decimal ReturnPercent, long MostToPay, Confidence Confidence, string Reason, IReadOnlyList<string> Warnings, SellingOutlook? Selling);
+public sealed record SellingOutlook(SalesEstimate Sales, TimeToSell TimeToSell, long? DepositIfUnsold, long? LikelyDeposits);
+public sealed record SalesEstimate(double Low, double High, double Expected, int Days);

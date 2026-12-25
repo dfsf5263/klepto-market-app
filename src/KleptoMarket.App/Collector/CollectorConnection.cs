@@ -24,6 +24,8 @@ public sealed class CollectorConnection(TimeProvider time) : IAsyncDisposable
     private Task _running = Task.CompletedTask;
 
     public Link Current { get; private set; } = new(LinkState.NotSetUp, time.GetUtcNow());
+    /// <summary>For reading more from the Collector in use. Null when there is none.</summary>
+    public CollectorClient? Client { get; private set; }
     public event Action<Link>? Changed;
 
     /// <summary>Connects to this Collector instead of any before it. No address or token means not set up.</summary>
@@ -44,6 +46,7 @@ public sealed class CollectorConnection(TimeProvider time) : IAsyncDisposable
     private async Task RunAsync(Uri address, string token, CancellationToken ct)
     {
         using var client = new CollectorClient(address, token);
+        Client = client;
         var failures = 0;
         while (!ct.IsCancellationRequested)
         {
@@ -116,6 +119,7 @@ public sealed class CollectorConnection(TimeProvider time) : IAsyncDisposable
         await _running;
         _stop.Dispose();
         _stop = null;
+        Client = null;
     }
 
     public async ValueTask DisposeAsync() => await StopAsync();

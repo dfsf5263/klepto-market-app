@@ -5,7 +5,7 @@ using KleptoMarket.App.Settings;
 
 namespace KleptoMarket.App.ViewModels;
 
-public enum Screen { Monitor, Settings }
+public enum Screen { Opportunities, Monitor, Settings }
 
 /// <summary>Shared by the tray icon and the window's header. Gold wins, because it is the one worth acting on.</summary>
 public enum Glow { None, Blue, Gold, Grey }
@@ -25,6 +25,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] public partial Screen Screen { get; set; }
     [ObservableProperty] public partial bool Animate { get; private set; }
 
+    public OpportunitiesViewModel Opportunities { get; }
     public MonitorViewModel Monitor { get; } = new();
     public SettingsViewModel SettingsScreen { get; }
 
@@ -45,13 +46,18 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         (_store, _connection, _time) = (store, connection, time);
         Settings = store.Load();
+        Opportunities = new OpportunitiesViewModel(this);
         SettingsScreen = new SettingsViewModel(this);
         connection.Changed += _ => onScreen(Refresh);
         if (Settings.Server is null || Settings.ProtectedToken is null) Screen = Screen.Settings;
         Refresh();
     }
 
-    public Task ConnectAsync() => _connection.UseAsync(CollectorClient.ParseAddress(Settings.Server), SettingsStore.Unprotect(Settings.ProtectedToken));
+    public Task ConnectAsync()
+    {
+        Opportunities.Clear();
+        return _connection.UseAsync(CollectorClient.ParseAddress(Settings.Server), SettingsStore.Unprotect(Settings.ProtectedToken));
+    }
 
     /// <summary>Also called every second or so to keep the times right.</summary>
     public void Refresh()
@@ -62,6 +68,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Headline = headline;
         Glow = AlertText is not null ? Glow.Gold : headline.Working ? Glow.Blue : headline.Mood == Mood.Problem ? Glow.Grey : Glow.None;
         Monitor.Show(_connection.Current, now, _time.LocalTimeZone);
+        _ = Opportunities.UpdateAsync(_connection.Current, _connection.Client, now);
     }
 
     /// <summary>Turns the header gold until it is clicked.</summary>
@@ -77,10 +84,14 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Refresh();
     }
 
+    /// <summary>Clicking the gold banner shows the deals it is about.</summary>
     [RelayCommand]
     private void DismissAlert()
     {
+        if (AlertText is null) return;
         AlertText = null;
+        Screen = Screen.Opportunities;
+        Opportunities.Seen();
         Refresh();
     }
 
