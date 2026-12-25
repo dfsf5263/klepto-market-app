@@ -1,0 +1,18 @@
+# KleptoMarket app
+
+The Windows app for the private KleptoMarket Collector. This repo is public.
+
+- Build: `dotnet build KleptoMarket.App.slnx`
+- Test: `dotnet test --solution KleptoMarket.App.slnx`
+
+## Rules
+
+- Never put a server address, a token, trades or how the Collector works anything out in this repo.
+- The Collector calculates. The app shows its results and never works out a price, profit or confidence.
+- No Windows notifications or sounds. Alerts are colors inside the window.
+- `Compatibility.BuiltFor` is the Collector release this app is tested against. When it changes, copy that release's `samples/` here.
+- Money is a whole number of copper (`long`), per unit.
+- Library versions go in `Directory.Packages.props`.
+- Docs and comments describe only the current state. Git is the history.
+- Commit messages follow Conventional Commits. Releases are `chore(release): <version>`.
+- Ask before pushing or publishing a release.

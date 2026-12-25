@@ -1,0 +1,17 @@
+{
+  "snapshotAt": "2030-01-15T15:15:00Z",
+  "levels": [
+    {
+      "unitPrice": 9000,
+      "units": 15,
+      "unitsSoFar": 15,
+      "costSoFar": 135000
+    },
+    {
+      "unitPrice": 9050,
+      "units": 40,
+      "unitsSoFar": 55,
+      "costSoFar": 497000
+    }
+  ]
+}

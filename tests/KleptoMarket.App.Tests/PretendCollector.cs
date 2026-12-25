@@ -1,0 +1,69 @@
+using System.Net;
+using KleptoMarket.App.Collector;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.SignalR;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace KleptoMarket.App.Tests;
+
+/// <summary>Answers like a Collector, using the sample files.</summary>
+public sealed class PretendCollector : IAsyncDisposable
+{
+    public const string Token = "made-up-token";
+    private readonly WebApplication _app;
+
+    private sealed class LiveHub : Hub;
+
+    public string Version { get; set; } = Compatibility.BuiltFor.ToString();
+    public int DataVersion { get; set; } = Compatibility.DataVersion;
+    public string Status { get; set; } = Samples.Text("status");
+    public int StatusReads;
+    public Uri Address => new(_app.Urls.Single());
+
+    private PretendCollector(int port)
+    {
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.Logging.ClearProviders();
+        builder.WebHost.ConfigureKestrel(o => o.Listen(IPAddress.Loopback, port));
+        builder.Services.AddSignalR().AddJsonProtocol(o => CollectorJson.Configure(o.PayloadSerializerOptions));
+        _app = builder.Build();
+        _app.Use(async (context, next) =>
+        {
+            if (context.Request.Path.StartsWithSegments("/api") && context.Request.Headers.Authorization != $"Bearer {Token}" && context.Request.Query["access_token"] != Token)
+                context.Response.StatusCode = 401;
+            else await next();
+        });
+        _app.MapGet("/version", () => Results.Json(new VersionInfo(Version, DataVersion, CollectorHealth.Ok), CollectorJson.Options));
+        _app.MapGet("/api/status", () =>
+        {
+            Interlocked.Increment(ref StatusReads);
+            return Results.Text(Status, "application/json");
+        });
+        _app.MapHub<LiveHub>("/api/live");
+    }
+
+    public static async Task<PretendCollector> StartAsync(int port = 0)
+    {
+        var collector = new PretendCollector(port);
+        await collector._app.StartAsync();
+        return collector;
+    }
+
+    public Task SendAsync(LiveUpdate update) => _app.Services.GetRequiredService<IHubContext<LiveHub>>().Clients.All.SendAsync("update", update);
+
+    public async ValueTask DisposeAsync()
+    {
+        using var now = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+        await _app.StopAsync(now.Token);
+        await _app.DisposeAsync();
+    }
+}
+
+public static class Samples
+{
+    public static string Text(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "samples", name + ".json"));
+    public static T Read<T>(string name) => System.Text.Json.JsonSerializer.Deserialize<T>(Text(name), CollectorJson.Options)!;
+}

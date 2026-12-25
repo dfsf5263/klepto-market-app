@@ -1,0 +1,39 @@
+[
+  {
+    "itemId": 900001,
+    "variant": "",
+    "name": "Sample Flask",
+    "lowest": 9000,
+    "marketValue": 9100,
+    "median": 9500,
+    "units": 400,
+    "auctions": 60,
+    "marketValueDayAgo": 9000,
+    "salesPerDay": {
+      "low": 40,
+      "high": 180.5,
+      "expected": 104.25,
+      "days": 14,
+      "daysWithSales": 14,
+      "daysWithClearSales": 12,
+      "confidence": "High"
+    },
+    "sellThrough": {
+      "lowPercent": 9.1,
+      "highPercent": 31.1
+    }
+  },
+  {
+    "itemId": 900002,
+    "variant": "12345",
+    "name": null,
+    "lowest": 60000,
+    "marketValue": 62000,
+    "median": 65000,
+    "units": 3,
+    "auctions": 3,
+    "marketValueDayAgo": null,
+    "salesPerDay": null,
+    "sellThrough": null
+  }
+]

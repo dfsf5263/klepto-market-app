@@ -1,0 +1,151 @@
+{
+  "calculation": {
+    "calculatedAt": "2030-01-15T15:16:40Z",
+    "timeZone": "America/New_York",
+    "itemsListed": 2,
+    "itemsWithoutVendorPrice": 1,
+    "notes": [
+      "Blizzard has no name or vendor price for 1 of 2 listed items."
+    ]
+  },
+  "houses": [
+    {
+      "houseId": 111,
+      "name": "Alliance",
+      "snapshotAt": "2030-01-15T15:15:00Z",
+      "ageMinutes": 5,
+      "historyHours": 480
+    }
+  ],
+  "total": 3,
+  "deals": [
+    {
+      "buyAtHouse": 111,
+      "name": "Sample Flask",
+      "firstSeen": "2030-01-15T14:15:00Z",
+      "deal": {
+        "type": "Flip",
+        "item": {
+          "itemId": 900001,
+          "variant": ""
+        },
+        "units": 10,
+        "lowestPrice": 5000,
+        "highestPrice": 5200,
+        "cost": 51000,
+        "sellPrice": 9000,
+        "sellAfterCut": 8550,
+        "profit": 34500,
+        "returnPercent": 67.6,
+        "mostToPay": 7125,
+        "confidence": "High",
+        "reason": "Buy 10 at 50s to 52s. A made-up example.",
+        "warnings": [],
+        "usualValue": 9000,
+        "currentValue": 9100,
+        "competingUnits": 400,
+        "competingPrices": 12,
+        "fallPercent": 0,
+        "historyHours": 168,
+        "selling": {
+          "sales": {
+            "low": 40,
+            "high": 180.5,
+            "expected": 104.25,
+            "days": 14,
+            "daysWithSales": 14,
+            "daysWithClearSales": 12,
+            "confidence": "High"
+          },
+          "timeToSell": "WithinADay",
+          "daysToSell": 0.38,
+          "depositIfUnsold": 200,
+          "likelyDeposits": 20
+        },
+        "score": 34480
+      }
+    },
+    {
+      "buyAtHouse": 117,
+      "name": null,
+      "firstSeen": "2030-01-15T15:14:50Z",
+      "deal": {
+        "type": "BlackwaterToAlliance",
+        "item": {
+          "itemId": 900002,
+          "variant": "12345"
+        },
+        "units": 1,
+        "lowestPrice": 20000,
+        "highestPrice": 20000,
+        "cost": 20000,
+        "sellPrice": 60000,
+        "sellAfterCut": 57000,
+        "profit": 37000,
+        "returnPercent": 185,
+        "mostToPay": 47500,
+        "confidence": "Low",
+        "reason": "Buy 1 on Blackwater at 2g. A made-up example.",
+        "warnings": [
+          "Early: 2 of 14 days of history.",
+          "Not known yet how fast it sells.",
+          "Deposit not known: Blizzard gives no vendor price."
+        ],
+        "usualValue": null,
+        "currentValue": 62000,
+        "competingUnits": 3,
+        "competingPrices": 3,
+        "fallPercent": 10,
+        "historyHours": 0,
+        "selling": {
+          "sales": {
+            "low": 0,
+            "high": 0,
+            "expected": 0,
+            "days": 2,
+            "daysWithSales": 0,
+            "daysWithClearSales": 0,
+            "confidence": "Low"
+          },
+          "timeToSell": "Unknown",
+          "daysToSell": null,
+          "depositIfUnsold": null,
+          "likelyDeposits": null
+        },
+        "score": 5920
+      }
+    },
+    {
+      "buyAtHouse": 111,
+      "name": "Sample Ore",
+      "firstSeen": "2030-01-15T15:15:00Z",
+      "deal": {
+        "type": "Vendor",
+        "item": {
+          "itemId": 900003,
+          "variant": ""
+        },
+        "units": 20,
+        "lowestPrice": 80,
+        "highestPrice": 80,
+        "cost": 1600,
+        "sellPrice": 125,
+        "sellAfterCut": 125,
+        "profit": 900,
+        "returnPercent": 56.3,
+        "mostToPay": 104,
+        "confidence": "High",
+        "reason": "Buy 20 at 80c. A vendor pays 1s 25c.",
+        "warnings": [],
+        "usualValue": null,
+        "currentValue": null,
+        "competingUnits": 0,
+        "competingPrices": 0,
+        "fallPercent": 0,
+        "historyHours": 0,
+        "selling": null,
+        "score": 900
+      }
+    }
+  ]
+}

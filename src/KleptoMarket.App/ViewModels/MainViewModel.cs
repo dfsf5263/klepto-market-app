@@ -1,0 +1,90 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using KleptoMarket.App.Collector;
+using KleptoMarket.App.Settings;
+
+namespace KleptoMarket.App.ViewModels;
+
+public enum Screen { Monitor, Settings }
+
+/// <summary>Shared by the tray icon and the window's header. Gold wins, because it is the one worth acting on.</summary>
+public enum Glow { None, Blue, Gold, Grey }
+
+/// <summary>The window as a whole. It only shows what the Collector says and never works out a price, profit or confidence.</summary>
+public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
+{
+    private static readonly TimeSpan PreviewLength = TimeSpan.FromSeconds(6);
+    private readonly SettingsStore _store;
+    private readonly CollectorConnection _connection;
+    private readonly TimeProvider _time;
+    private DateTimeOffset _previewUntil;
+
+    [ObservableProperty] public partial Headline Headline { get; private set; } = new(Mood.Quiet, false, "Starting", "");
+    [ObservableProperty] public partial Glow Glow { get; private set; }
+    [ObservableProperty] public partial string? AlertText { get; private set; }
+    [ObservableProperty] public partial Screen Screen { get; set; }
+    [ObservableProperty] public partial bool Animate { get; private set; }
+
+    public MonitorViewModel Monitor { get; } = new();
+    public SettingsViewModel SettingsScreen { get; }
+
+    public AppSettings Settings
+    {
+        get;
+        set
+        {
+            field = value;
+            _store.Save(value);
+            Animate = value.Animate;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary><paramref name="onScreen"/> runs work on the window's own thread.</summary>
+    public MainViewModel(SettingsStore store, CollectorConnection connection, TimeProvider time, Action<Action> onScreen)
+    {
+        (_store, _connection, _time) = (store, connection, time);
+        Settings = store.Load();
+        SettingsScreen = new SettingsViewModel(this);
+        connection.Changed += _ => onScreen(Refresh);
+        if (Settings.Server is null || Settings.ProtectedToken is null) Screen = Screen.Settings;
+        Refresh();
+    }
+
+    public Task ConnectAsync() => _connection.UseAsync(CollectorClient.ParseAddress(Settings.Server), SettingsStore.Unprotect(Settings.ProtectedToken));
+
+    /// <summary>Also called every second or so to keep the times right.</summary>
+    public void Refresh()
+    {
+        var now = _time.GetUtcNow();
+        var headline = Headline.For(_connection.Current, now, _time.LocalTimeZone);
+        if (now < _previewUntil) headline = new Headline(Mood.Quiet, true, "New data arriving", "This is a preview.");
+        Headline = headline;
+        Glow = AlertText is not null ? Glow.Gold : headline.Working ? Glow.Blue : headline.Mood == Mood.Problem ? Glow.Grey : Glow.None;
+        Monitor.Show(_connection.Current, now, _time.LocalTimeZone);
+    }
+
+    /// <summary>Turns the header gold until it is clicked.</summary>
+    public void Alert(string text)
+    {
+        AlertText = text;
+        Refresh();
+    }
+
+    public void PreviewWorking()
+    {
+        _previewUntil = _time.GetUtcNow() + PreviewLength;
+        Refresh();
+    }
+
+    [RelayCommand]
+    private void DismissAlert()
+    {
+        AlertText = null;
+        Refresh();
+    }
+
+    [RelayCommand] private void Go(Screen screen) => Screen = screen;
+
+    public ValueTask DisposeAsync() => _connection.DisposeAsync();
+}

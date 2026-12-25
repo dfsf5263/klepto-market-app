@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KleptoMarket.App/KleptoMarket.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KleptoMarket.App.Tests/KleptoMarket.App.Tests.csproj" />
+  </Folder>
+</Solution>

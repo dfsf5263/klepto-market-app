@@ -1,0 +1,66 @@
+{
+  "collectorVersion": "0.4.0",
+  "dataVersion": 1,
+  "working": false,
+  "lastDownloadLoop": "2030-01-15T15:20:00+00:00",
+  "checks": {
+    "111": {
+      "lastSuccess": "2030-01-15T15:20:00+00:00",
+      "lastError": null
+    },
+    "117": {
+      "lastSuccess": "2030-01-15T14:20:00+00:00",
+      "lastError": "Blizzard returned 503 for items."
+    }
+  },
+  "onDisk": [
+    {
+      "id": 111,
+      "name": "Alliance",
+      "snapshots": 480,
+      "newest": "2030-01-15T15:15:00+00:00"
+    },
+    {
+      "id": 117,
+      "name": "Blackwater",
+      "snapshots": 0,
+      "newest": null
+    }
+  ],
+  "rawFileBytes": 1200000000,
+  "stored": {
+    "latest": [
+      {
+        "houseId": 111,
+        "takenAt": "2030-01-15T15:15:00Z",
+        "processedAt": "2030-01-15T15:16:00Z",
+        "auctions": 220000,
+        "items": 26000
+      }
+    ],
+    "gaps": [
+      {
+        "houseId": 111,
+        "lastBefore": "2030-01-15T06:15:00Z",
+        "firstAfter": "2030-01-15T10:15:00Z"
+      }
+    ],
+    "sales": [
+      {
+        "houseId": 111,
+        "countedTo": "2030-01-15T15:15:00Z",
+        "hoursSeen": 476
+      }
+    ],
+    "history": {
+      "daysOfData": 20,
+      "oldest": "2029-12-26T15:15:00Z",
+      "newest": "2030-01-15T15:15:00Z",
+      "databaseBytes": 2400000000
+    }
+  },
+  "databaseError": null,
+  "salesError": null,
+  "opportunityError": null,
+  "timeZone": "America/New_York"
+}

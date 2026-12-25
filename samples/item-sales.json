@@ -1,0 +1,31 @@
+{
+  "salesPerDay": {
+    "low": 40,
+    "high": 180.5,
+    "expected": 104.25,
+    "days": 14,
+    "daysWithSales": 14,
+    "daysWithClearSales": 12,
+    "confidence": "High"
+  },
+  "sellThrough": {
+    "lowPercent": 9.1,
+    "highPercent": 31.1
+  },
+  "days": [
+    {
+      "day": "2030-01-15",
+      "hoursSeen": 10,
+      "counted": false,
+      "sold": 12,
+      "possible": 60
+    },
+    {
+      "day": "2030-01-14",
+      "hoursSeen": 24,
+      "counted": true,
+      "sold": 40,
+      "possible": 130
+    }
+  ]
+}

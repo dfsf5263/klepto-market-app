@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+TestResults/
+artifacts/
+
+# Settings and secrets never belong in this public repo
+.env
+*.env
+settings.json

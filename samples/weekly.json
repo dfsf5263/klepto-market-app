@@ -1,0 +1,54 @@
+{
+  "daysNeeded": 13,
+  "completeDays": 28,
+  "categories": [
+    {
+      "houseId": 111,
+      "category": "Consumable",
+      "subcategory": "Flasks",
+      "itemId": 0,
+      "variant": "",
+      "name": null,
+      "cheapestDay": "Wednesday",
+      "dearestDay": "Sunday",
+      "swingPercent": 12.5,
+      "weeks": 4,
+      "weeksAgreed": 4,
+      "confidence": "Medium",
+      "dayLevels": [
+        1.06,
+        1,
+        0.97,
+        0.94,
+        0.98,
+        1.01,
+        1.04
+      ]
+    }
+  ],
+  "items": [
+    {
+      "houseId": 111,
+      "category": "Consumable",
+      "subcategory": "Flasks",
+      "itemId": 900001,
+      "variant": "",
+      "name": "Sample Flask",
+      "cheapestDay": "Wednesday",
+      "dearestDay": "Sunday",
+      "swingPercent": 12.5,
+      "weeks": 4,
+      "weeksAgreed": 4,
+      "confidence": "Medium",
+      "dayLevels": [
+        1.06,
+        1,
+        0.97,
+        0.94,
+        0.98,
+        1.01,
+        1.04
+      ]
+    }
+  ]
+}

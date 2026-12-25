@@ -1,0 +1,18 @@
+[
+  {
+    "takenAt": "2030-01-15T14:15:00Z",
+    "lowest": 8900,
+    "marketValue": 9000,
+    "median": 9400,
+    "units": 410,
+    "auctions": 62
+  },
+  {
+    "takenAt": "2030-01-15T15:15:00Z",
+    "lowest": 9000,
+    "marketValue": 9100,
+    "median": 9500,
+    "units": 400,
+    "auctions": 60
+  }
+]

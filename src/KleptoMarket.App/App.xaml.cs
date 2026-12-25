@@ -1,0 +1,65 @@
+using System.Windows;
+using System.Windows.Threading;
+using KleptoMarket.App.Collector;
+using KleptoMarket.App.Settings;
+using KleptoMarket.App.Shell;
+using KleptoMarket.App.ViewModels;
+
+namespace KleptoMarket.App;
+
+public partial class App : Application
+{
+    /// <summary>Opens the window without taking the keyboard from whatever is in use.</summary>
+    public const string Background = "--background";
+
+    private EventWaitHandle? _openRequest;
+    private RegisteredWaitHandle? _waiting;
+    private TrayIcon? _tray;
+    private MainViewModel? _main;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        // One copy per settings folder. Starting it again brings the first one forward.
+        var name = "KleptoMarket-" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(SettingsStore.DefaultFolder.ToUpperInvariant())))[..16];
+        _openRequest = new EventWaitHandle(false, EventResetMode.AutoReset, name, out var first);
+        if (!first)
+        {
+            _openRequest.Set();
+            Shutdown();
+            return;
+        }
+
+        var connection = new CollectorConnection(TimeProvider.System);
+        _main = new MainViewModel(new SettingsStore(SettingsStore.DefaultFolder), connection, TimeProvider.System, work => Dispatcher.BeginInvoke(work));
+        var window = new MainWindow(_main, showActivated: !e.Args.Contains(Background));
+        _tray = new TrayIcon(window.BringForward, () => Quit(window));
+        _main.PropertyChanged += (_, _) => UpdateTray();
+        UpdateTray();
+
+        var clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        clock.Tick += (_, _) => _main.Refresh();
+        clock.Start();
+        _waiting = ThreadPool.RegisterWaitForSingleObject(_openRequest, (_, _) => Dispatcher.BeginInvoke(window.BringForward), null, Timeout.Infinite, executeOnlyOnce: false);
+        window.Show();
+        _ = _main.ConnectAsync();
+    }
+
+    private void UpdateTray() => _tray!.Show(_main!.Glow, $"KleptoMarket: {_main.AlertText ?? _main.Headline.Title}");
+
+    private async void Quit(MainWindow window)
+    {
+        window.SavePlacement();
+        _tray?.Dispose();
+        await _main!.DisposeAsync();
+        Shutdown();
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        _waiting?.Unregister(null);
+        _openRequest?.Dispose();
+        base.OnExit(e);
+    }
+}
