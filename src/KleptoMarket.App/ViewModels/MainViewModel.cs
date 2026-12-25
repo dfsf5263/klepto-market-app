@@ -27,6 +27,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] public partial bool Animate { get; private set; }
 
     public OpportunitiesViewModel Opportunities { get; }
+    public static string AppName { get; } = $"KleptoMarket {typeof(MainViewModel).Assembly.GetName().Version!.ToString(3)}";
     public MonitorViewModel Monitor { get; }
     public UpdatesViewModel Updates { get; }
     public SettingsViewModel SettingsScreen { get; }

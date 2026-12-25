@@ -7,7 +7,7 @@
     <DockPanel>
       <Grid DockPanel.Dock="Top" Height="34" Background="{StaticResource Back}">
         <StackPanel Orientation="Horizontal" Margin="14,0">
-          <TextBlock Text="KleptoMarket" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,18,0"/>
+          <TextBlock Text="{x:Static vm:MainViewModel.AppName}" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,18,0"/>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
             <Button x:Name="OpportunitiesTab" Style="{StaticResource NavButton}" Padding="10,3" Content="Opportunities" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Opportunities}"/>
             <Button x:Name="MonitorTab" Style="{StaticResource NavButton}" Padding="10,3" Content="Monitor" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Monitor}"/>
