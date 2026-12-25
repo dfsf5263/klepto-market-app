@@ -99,15 +99,19 @@ public sealed class OpportunitiesTests : IAsyncDisposable
 
         await ResultsAsync(Sample[1], Sample[2]);
         Assert.Null(_main.AlertText); // uncertain
-        Assert.True(Screen.Lines[0].IsNew);
+        Assert.Equal((true, false), (Screen.Lines[0].IsNew, Screen.Lines[0].IsAlert)); // only a gold edge
 
         await ResultsAsync([.. Sample]);
         Assert.Equal("1 new deal, best 3g", _main.AlertText);
+        Assert.Equal([(true, true), (false, false), (false, false)], Screen.Lines.Select(l => (l.IsNew, l.IsAlert)));
+
+        await ResultsAsync([.. Sample]);
+        Assert.Equal((Glow.Gold, true), (_main.Glow, Screen.Lines[0].IsAlert)); // stays until clicked, even after more results
 
         _main.Screen = ViewModels.Screen.Monitor;
         _main.DismissAlertCommand.Execute(null);
         Assert.Equal(ViewModels.Screen.Opportunities, _main.Screen);
-        Assert.All(Screen.Lines, l => Assert.False(l.IsNew));
+        Assert.All(Screen.Lines, l => Assert.False(l.IsAlert));
 
         await ResultsAsync([.. Sample]);
         Assert.Null(_main.AlertText); // nothing new this time

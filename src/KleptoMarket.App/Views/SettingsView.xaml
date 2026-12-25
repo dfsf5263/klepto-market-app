@@ -32,7 +32,7 @@
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
         <TextBlock Style="{StaticResource Heading}" Text="What the colors mean"/>
-        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,10" Text="Blue: new data is arriving. Gold: a deal was found, until you click the top of the window. Grey: the connection or data needs attention."/>
+        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,10" Text="Blue: new data is arriving. Gold: a deal was found, until you click the top of the window. Other new deals only get a gold edge in the list. Grey: the connection or data needs attention."/>
         <CheckBox Content="Turn gold for early and uncertain deals too" IsChecked="{Binding AlertOnEarly}"/>
         <WrapPanel><Button Content="Show blue" Command="{Binding ShowBlueCommand}" Margin="0,0,8,0"/><Button Content="Show gold" Command="{Binding ShowGoldCommand}"/></WrapPanel>
       </StackPanel></Border>

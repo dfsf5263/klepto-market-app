@@ -7,7 +7,10 @@ using KleptoMarket.App.Collector;
 
 namespace KleptoMarket.App.ViewModels;
 
-/// <summary>One line in the list. New ones are gold until the banner is clicked, and changed ones flash blue.</summary>
+/// <summary>
+/// One line in the list. The ones a gold banner is about are gold until it is clicked. Other new ones have a gold edge until the
+/// next results, and changed ones flash blue.
+/// </summary>
 public sealed partial class DealLine(int rank, FoundDeal found, string house) : ObservableObject
 {
     public FoundDeal Found => found;
@@ -26,7 +29,8 @@ public sealed partial class DealLine(int rank, FoundDeal found, string house) : 
     public int SpeedOrder => Deal.Selling?.TimeToSell switch { null => 0, TimeToSell.Unknown => 9, { } t => (int)t };
     public IReadOnlyList<Fact> Facts { get; } = FactsOf(found, house);
 
-    [ObservableProperty] public partial bool IsNew { get; set; }
+    public bool IsNew { get; init; }
+    [ObservableProperty] public partial bool IsAlert { get; set; }
     [ObservableProperty] public partial bool IsChanged { get; set; }
 
     /// <summary>Opens the item's page in your own browser.</summary>
@@ -144,24 +148,26 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
         _all = [.. got.Deals.Select((d, i) =>
         {
             var old = before?.GetValueOrDefault(d.Key);
+            var isNew = before is not null && old is null;
             return new DealLine(i + 1, d, _houses.GetValueOrDefault(d.BuyAtHouse, $"House {d.BuyAtHouse}"))
             {
-                IsNew = before is not null && (old is null || old.IsNew),
+                IsNew = isNew,
+                IsAlert = old?.IsAlert == true || (isNew && (d.Deal.Confidence > Confidence.Low || _main.Settings.AlertOnEarly)),
                 IsChanged = old is not null && (old.Deal.Profit, old.Deal.Units, old.Deal.LowestPrice) != (d.Deal.Profit, d.Deal.Units, d.Deal.LowestPrice),
             };
         })];
         (_loaded, _total, _flashedAt) = (wanted, got.Total, now);
         Fill();
 
-        var worthIt = _all.Where(x => x.IsNew && !before!.ContainsKey(x.Found.Key) && (x.Deal.Confidence > Confidence.Low || _main.Settings.AlertOnEarly)).ToList();
+        var worthIt = _all.Where(x => x.IsNew && x.IsAlert).ToList();
         if (worthIt.Count > 0)
             _main.Alert($"{worthIt.Count} new deal{(worthIt.Count == 1 ? "" : "s")}, best {Show.ShortMoney(worthIt.Max(x => x.Deal.Profit))}");
     }
 
-    /// <summary>The banner was clicked, so nothing is new any more.</summary>
+    /// <summary>The banner was clicked, so its deals no longer need to stand out.</summary>
     public void Seen()
     {
-        foreach (var line in _all) line.IsNew = false;
+        foreach (var line in _all) line.IsAlert = false;
     }
 
     public void Clear()

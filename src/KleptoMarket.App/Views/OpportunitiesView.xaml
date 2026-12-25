@@ -38,7 +38,8 @@
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Back" Property="Background" Value="{StaticResource Surface}"/></Trigger>
-              <DataTrigger Binding="{Binding IsNew}" Value="True"><Setter TargetName="Back" Property="Background" Value="#33F2C14E"/><Setter TargetName="Mark" Property="Background" Value="{StaticResource Gold}"/></DataTrigger>
+              <DataTrigger Binding="{Binding IsNew}" Value="True"><Setter TargetName="Mark" Property="Background" Value="{StaticResource Gold}"/></DataTrigger>
+              <DataTrigger Binding="{Binding IsAlert}" Value="True"><Setter TargetName="Back" Property="Background" Value="#33F2C14E"/><Setter TargetName="Mark" Property="Background" Value="{StaticResource Gold}"/></DataTrigger>
               <Trigger Property="IsSelected" Value="True"><Setter TargetName="Back" Property="Background" Value="{StaticResource Raised}"/></Trigger>
               <DataTrigger Binding="{Binding IsChanged}" Value="True"><DataTrigger.EnterActions><BeginStoryboard><Storyboard>
                 <DoubleAnimation Storyboard.TargetName="Flash" Storyboard.TargetProperty="Opacity" From="0.4" To="0" Duration="0:0:3"/>
