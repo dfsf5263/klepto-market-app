@@ -18,7 +18,7 @@ public partial class ItemCard
         new PropertyMetadata(null, (card, _) => ((ItemCard)card).ItemChanged()));
 
     /// <summary>At no height at all, the browser counts as hidden and stops running the page.</summary>
-    private const double Shut = 1, Tallest = 400;
+    private const double Shut = 1, Tallest = 3000;
     private readonly DispatcherTimer _settle = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private Task<bool>? _ready;
 
@@ -77,7 +77,10 @@ public partial class ItemCard
         return true;
     }
 
-    /// <summary>Wowhead's box normally follows the mouse. This opens it once and keeps it still.</summary>
+    /// <summary>
+    /// Wowhead's box normally follows the mouse. This opens it once and keeps it still. The box grows as its parts arrive,
+    /// so the page reports its height every time it changes.
+    /// </summary>
     public static string Page(int itemId) => $$"""
         <!doctype html><meta charset="utf-8">
         <style>
@@ -94,16 +97,20 @@ public partial class ItemCard
         <script>
           const link = document.getElementById('item');
           let tries = 0;
+          const tell = height => window.chrome.webview.postMessage('{{itemId.ToString(CultureInfo.InvariantCulture)}}:' + height);
           const timer = setInterval(() => {
             const box = document.querySelector('.wowhead-tooltip');
             if (box && box.textContent.trim().length > 12) {
-              window.chrome.webview.postMessage('{{itemId.ToString(CultureInfo.InvariantCulture)}}:' + Math.ceil(box.getBoundingClientRect().bottom));
-            } else if (tries % 5 === 0) {
+              clearInterval(timer);
+              new ResizeObserver(() => tell(Math.ceil(box.getBoundingClientRect().height) + 1)).observe(box, { box: 'border-box' });
+              return;
+            }
+            if (tries % 5 === 0) {
               link.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, clientX: 5, clientY: 5 }));
             }
             if (++tries > 40) {
               clearInterval(timer);
-              if (!box) window.chrome.webview.postMessage('{{itemId.ToString(CultureInfo.InvariantCulture)}}:0');
+              tell(0);
             }
           }, 200);
         </script>

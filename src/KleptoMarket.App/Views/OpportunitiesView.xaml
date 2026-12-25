@@ -26,7 +26,7 @@
     </WrapPanel>
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="310"/></Grid.ColumnDefinitions>
-      <DataGrid ItemsSource="{Binding Lines}" SelectedItem="{Binding Selected}" Margin="0,0,12,12">
+      <DataGrid ItemsSource="{Binding Lines}" SelectedItem="{Binding Selected}" SelectionChanged="DealChosen" Margin="0,0,12,12">
         <DataGrid.RowStyle><Style TargetType="DataGridRow">
           <Setter Property="Foreground" Value="{StaticResource Text}"/><Setter Property="Background" Value="Transparent"/>
           <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridRow">
@@ -59,9 +59,9 @@
         </DataGrid.Columns>
       </DataGrid>
       <TextBlock Text="{Binding Empty}" Margin="8,48,20,0" TextWrapping="Wrap" IsHitTestVisible="False" Style="{StaticResource Label}"/>
-      <DockPanel Grid.Column="1">
-      <v:ItemCard DockPanel.Dock="Top" ItemId="{Binding CardItem}" Margin="0,0,18,0"/>
-      <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <ScrollViewer x:Name="Details" Grid.Column="1" VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+        <v:ItemCard ItemId="{Binding CardItem}" Margin="0,0,6,8"/>
         <Border Padding="16" Margin="0,0,6,12" DataContext="{Binding Selected}">
           <Border.Style><Style TargetType="Border" BasedOn="{StaticResource Card}"><Style.Triggers><DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style>
           <StackPanel>
@@ -82,8 +82,8 @@
             </StackPanel>
           </StackPanel>
         </Border>
+        </StackPanel>
       </ScrollViewer>
-      </DockPanel>
     </Grid>
   </DockPanel>
 </UserControl>
