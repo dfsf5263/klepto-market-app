@@ -19,19 +19,26 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial bool Animate { get; set; }
     [ObservableProperty] public partial bool AlwaysOnTop { get; set; }
     [ObservableProperty] public partial bool StartAtSignIn { get; set; }
+    [ObservableProperty] public partial bool OpenWithGame { get; set; }
 
     public SettingsViewModel(MainViewModel main)
     {
         _main = main;
         var s = main.Settings;
         (Server, Animate, AlwaysOnTop, HasSavedToken) = (s.Server ?? "", s.Animate, s.AlwaysOnTop, SettingsStore.Unprotect(s.ProtectedToken) is not null);
-        StartAtSignIn = SignInStart.IsOn;
+        (StartAtSignIn, OpenWithGame) = (SignInStart.OpensWindow, s.OpenWithGame);
         _ready = true;
     }
 
     partial void OnAnimateChanged(bool value) { if (_ready) _main.Settings = _main.Settings with { Animate = value }; }
     partial void OnAlwaysOnTopChanged(bool value) { if (_ready) _main.Settings = _main.Settings with { AlwaysOnTop = value }; }
-    partial void OnStartAtSignInChanged(bool value) { if (_ready) SignInStart.Set(value); }
+    partial void OnStartAtSignInChanged(bool value) { if (_ready) SignInStart.Set(value, OpenWithGame); }
+    partial void OnOpenWithGameChanged(bool value)
+    {
+        if (!_ready) return;
+        _main.Settings = _main.Settings with { OpenWithGame = value };
+        SignInStart.Set(StartAtSignIn, value);
+    }
 
     private string? TokenToUse => Token.Trim() is { Length: > 0 } typed ? typed : SettingsStore.Unprotect(_main.Settings.ProtectedToken);
 

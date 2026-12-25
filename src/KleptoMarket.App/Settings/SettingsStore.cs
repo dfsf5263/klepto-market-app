@@ -12,6 +12,7 @@ public sealed record AppSettings
     public string? ProtectedToken { get; init; }
     public bool Animate { get; init; } = true;
     public bool AlwaysOnTop { get; init; }
+    public bool OpenWithGame { get; init; }
     public string? WindowPlacement { get; init; }
 }
 

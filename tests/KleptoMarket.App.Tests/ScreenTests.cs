@@ -1,5 +1,6 @@
 using KleptoMarket.App.Collector;
 using KleptoMarket.App.Settings;
+using KleptoMarket.App.Shell;
 using KleptoMarket.App.ViewModels;
 
 namespace KleptoMarket.App.Tests;
@@ -87,6 +88,28 @@ public sealed class ScreenTests
         }
         finally { Directory.Delete(folder, true); }
     }
+
+    [Fact]
+    public void Each_launch_of_the_game_is_noticed_once()
+    {
+        var running = false;
+        var game = new GameWatch(() => running);
+        Assert.False(game.JustLaunched());
+        running = true;
+        Assert.True(game.JustLaunched());
+        Assert.False(game.JustLaunched());
+        running = false;
+        Assert.False(game.JustLaunched());
+        running = true;
+        Assert.True(game.JustLaunched());
+    }
+
+    [Theory]
+    [InlineData(false, false, null)]
+    [InlineData(true, false, "--background")]
+    [InlineData(false, true, "--waiting")]
+    [InlineData(true, true, "--background")]
+    public void Windows_starts_the_app_the_right_way(bool signIn, bool withGame, string? expected) => Assert.Equal(expected, SignInStart.Option(signIn, withGame));
 
     [Fact]
     public async Task Gold_stays_until_it_is_dismissed()

@@ -1,7 +1,9 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using KleptoMarket.App.Shell;
@@ -16,12 +18,11 @@ public partial class MainWindow : Window
     private const int GoldSweeps = 5;
     private readonly MainViewModel _main;
 
-    public MainWindow(MainViewModel main, bool showActivated = true)
+    public MainWindow(MainViewModel main)
     {
         _main = main;
         InitializeComponent();
         DataContext = main;
-        ShowActivated = showActivated;
         if (Placement.Restore(this, main.Settings.WindowPlacement))
         {
             WindowStartupLocation = WindowStartupLocation.Manual;
@@ -42,8 +43,32 @@ public partial class MainWindow : Window
         Topmost = main.Settings.AlwaysOnTop;
     }
 
+    /// <summary>Shows the window without taking the keyboard from the game or anything else.</summary>
+    public void ShowQuietly()
+    {
+        if (IsVisible && WindowState != WindowState.Minimized) return;
+        var inUse = GetForegroundWindow();
+        if (IsVisible) ShowWindow(new WindowInteropHelper(this).Handle, ShowWithoutActivating);
+        else
+        {
+            // A maximized window can't be shown without activating it, so it is maximized afterwards.
+            var maximized = WindowState == WindowState.Maximized;
+            WindowState = WindowState.Normal;
+            ShowActivated = false;
+            Show();
+            if (maximized) WindowState = WindowState.Maximized;
+        }
+        if (inUse != IntPtr.Zero && GetForegroundWindow() != inUse) SetForegroundWindow(inUse);
+    }
+
+    private const int ShowWithoutActivating = 4;
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern bool SetForegroundWindow(IntPtr window);
+    [DllImport("user32.dll")] private static extern bool ShowWindow(IntPtr window, int command);
+
     public void BringForward()
     {
+        ShowActivated = true;
         Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();

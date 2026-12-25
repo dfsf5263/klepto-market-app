@@ -12,6 +12,10 @@ public partial class App : Application
     /// <summary>Opens the window without taking the keyboard from whatever is in use.</summary>
     public const string Background = "--background";
 
+    /// <summary>Stays in the tray until the game starts.</summary>
+    public const string Waiting = "--waiting";
+    private static readonly TimeSpan LookForGame = TimeSpan.FromSeconds(5);
+
     private EventWaitHandle? _openRequest;
     private RegisteredWaitHandle? _waiting;
     private TrayIcon? _tray;
@@ -33,7 +37,7 @@ public partial class App : Application
 
         var connection = new CollectorConnection(TimeProvider.System);
         _main = new MainViewModel(new SettingsStore(SettingsStore.DefaultFolder), connection, TimeProvider.System, work => Dispatcher.BeginInvoke(work));
-        var window = new MainWindow(_main, showActivated: !e.Args.Contains(Background));
+        var window = new MainWindow(_main);
         _tray = new TrayIcon(window.BringForward, () => Quit(window));
         _main.PropertyChanged += (_, _) => UpdateTray();
         UpdateTray();
@@ -41,8 +45,15 @@ public partial class App : Application
         var clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         clock.Tick += (_, _) => _main.Refresh();
         clock.Start();
+
+        var game = new GameWatch();
+        var look = new DispatcherTimer { Interval = LookForGame };
+        look.Tick += (_, _) => { if (game.JustLaunched() && _main.Settings.OpenWithGame) window.ShowQuietly(); };
+        look.Start();
+
         _waiting = ThreadPool.RegisterWaitForSingleObject(_openRequest, (_, _) => Dispatcher.BeginInvoke(window.BringForward), null, Timeout.Infinite, executeOnlyOnce: false);
-        window.Show();
+        if (e.Args.Contains(Background)) window.ShowQuietly();
+        else if (!e.Args.Contains(Waiting)) window.BringForward();
         _ = _main.ConnectAsync();
     }
 

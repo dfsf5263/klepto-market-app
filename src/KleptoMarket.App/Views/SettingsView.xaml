@@ -19,6 +19,8 @@
       <Border Style="{StaticResource Card}"><StackPanel>
         <TextBlock Style="{StaticResource Heading}" Text="Window"/>
         <CheckBox Content="Open when I sign in to Windows" IsChecked="{Binding StartAtSignIn}"/>
+        <CheckBox Content="Open when WoW starts" IsChecked="{Binding OpenWithGame}" Margin="0,0,0,4"/>
+        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="22,0,0,10" Text="The app waits in the tray from when you sign in. If you quit it there, it can't open with the game until you start it again."/>
         <CheckBox Content="Always on top" IsChecked="{Binding AlwaysOnTop}"/>
         <CheckBox Content="Animate the colors" IsChecked="{Binding Animate}"/>
         <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="Closing the window keeps the app in the tray, by the clock. To quit, right-click its icon there."/>
