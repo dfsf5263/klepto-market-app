@@ -1,0 +1,57 @@
+name: Release
+
+# A tag such as v0.1.0 publishes the installer and the update files.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    name: Package and Publish
+    needs: test
+    runs-on: windows-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      REPO: ${{ github.server_url }}/${{ github.repository }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - name: Check the version
+        run: |
+          VERSION=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' Directory.Build.props)
+          if [[ "${GITHUB_REF_NAME#v}" != "$VERSION" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $VERSION in Directory.Build.props."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      # The packaging tool must be the same version as the Velopack library in the app.
+      - name: Get the packaging tool
+        run: dotnet tool install -g vpk --version "$(sed -n 's:.*Include="Velopack" Version="\([^"]*\)".*:\1:p' Directory.Packages.props)"
+
+      - run: dotnet publish src/KleptoMarket.App -c Release -r win-x64 --self-contained -o publish
+
+      # With the last release at hand, updates only contain what changed.
+      - name: Get the last release
+        run: if gh release view > /dev/null 2>&1; then vpk download github --repoUrl "$REPO"; fi
+
+      - name: Package
+        run: vpk pack --packId KleptoMarket --packTitle KleptoMarket --packAuthors KleptoMarket --packVersion "$VERSION" --packDir publish --mainExe KleptoMarket.exe --icon src/KleptoMarket.App/app.ico
+
+      - name: Publish
+        run: vpk upload github --repoUrl "$REPO" --token "$GITHUB_TOKEN" --publish --releaseName "$VERSION" --tag "$GITHUB_REF_NAME"

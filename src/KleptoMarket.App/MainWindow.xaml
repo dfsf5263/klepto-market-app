@@ -15,6 +15,9 @@
           </StackPanel>
         </StackPanel>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+          <Button Content="Update ready: restart" Command="{Binding Updates.RestartCommand}" Padding="10,2" Margin="0,4,8,4" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Installs the new version and opens the app again">
+            <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Updates.Ready}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style>
+          </Button>
           <Button Style="{StaticResource WindowButton}" Content="&#xE921;" Click="Minimize" ToolTip="Minimize"/>
           <Button Style="{StaticResource WindowButton}" Content="&#xE922;" Click="Maximize" ToolTip="Maximize or restore"/>
           <Button Style="{StaticResource WindowButton}" Content="&#xE8BB;" Click="CloseToTray" ToolTip="Close to the tray"/>

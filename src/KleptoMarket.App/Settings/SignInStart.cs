@@ -22,6 +22,13 @@ public static class SignInStart
         }
     }
 
+    /// <summary>For uninstalling. Leaves the entry alone if it starts another copy of the app.</summary>
+    public static void Remove()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(Key, writable: true);
+        if (key?.GetValue(Name) is string command && command.StartsWith($"\"{Environment.ProcessPath}\"", StringComparison.OrdinalIgnoreCase)) key.DeleteValue(Name);
+    }
+
     public static void Set(bool openAtSignIn, bool openWithGame)
     {
         using var key = Registry.CurrentUser.CreateSubKey(Key);

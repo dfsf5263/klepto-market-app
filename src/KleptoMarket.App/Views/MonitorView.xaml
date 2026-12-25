@@ -45,7 +45,9 @@
         <Border Style="{StaticResource WhenAny}" Tag="{Binding Gaps}"><StackPanel><TextBlock Style="{StaticResource Heading}" Text="Missed hours in the last week"/>
           <ItemsControl ItemsSource="{Binding Gaps}"><ItemsControl.ItemTemplate><DataTemplate><TextBlock Style="{StaticResource Line}" Text="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></StackPanel></Border>
       </StackPanel>
-      <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Heading}" Text="Versions"/><ItemsControl ItemsSource="{Binding Versions}" ItemTemplate="{StaticResource FactRow}"/></StackPanel></Border>
+      <Border Style="{StaticResource Card}"><StackPanel><TextBlock Style="{StaticResource Heading}" Text="Versions"/><ItemsControl ItemsSource="{Binding Versions}" ItemTemplate="{StaticResource FactRow}"/>
+        <TextBlock Style="{StaticResource Line}" Margin="0,6,0,10" Text="{Binding Updates.Status}"/>
+        <Button Content="Look for an update" Command="{Binding Updates.CheckCommand}" HorizontalAlignment="Left"/></StackPanel></Border>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

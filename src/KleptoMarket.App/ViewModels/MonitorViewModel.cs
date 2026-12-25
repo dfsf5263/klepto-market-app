@@ -8,8 +8,9 @@ public sealed record HouseCard(string Name, string Newest, string Auctions, stri
 public sealed record Fact(string Label, string Value);
 
 /// <summary>The Collector's health, as it reports it.</summary>
-public sealed partial class MonitorViewModel : ObservableObject
+public sealed partial class MonitorViewModel(UpdatesViewModel? updates = null) : ObservableObject
 {
+    public UpdatesViewModel? Updates => updates;
     [ObservableProperty] public partial IReadOnlyList<HouseCard> Houses { get; private set; } = [];
     [ObservableProperty] public partial IReadOnlyList<Fact> History { get; private set; } = [];
     [ObservableProperty] public partial IReadOnlyList<Fact> Versions { get; private set; } = [];
@@ -55,7 +56,7 @@ public sealed partial class MonitorViewModel : ObservableObject
         return [new("This app", $"{app}, made for Collector {Compatibility.BuiltFor}"), new("Collector", v.CollectorVersion), new("Match", Compatibility.Check(v) switch
         {
             Fit.Good => "Yes",
-            Fit.CollectorNewer => "The Collector is newer. This app still works, but look for an update.",
+            Fit.CollectorNewer => "The Collector is newer. This app still works.",
             Fit.CollectorOlder => "The Collector is older. It still works, but update the server.",
             Fit.AppTooOld => "No. Update this app.",
             _ => "No. Update the server.",

@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KleptoMarket.App.Collector;
 using KleptoMarket.App.Settings;
+using KleptoMarket.App.Shell;
 
 namespace KleptoMarket.App.ViewModels;
 
@@ -26,7 +27,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] public partial bool Animate { get; private set; }
 
     public OpportunitiesViewModel Opportunities { get; }
-    public MonitorViewModel Monitor { get; } = new();
+    public MonitorViewModel Monitor { get; }
+    public UpdatesViewModel Updates { get; }
     public SettingsViewModel SettingsScreen { get; }
 
     public AppSettings Settings
@@ -42,10 +44,12 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     }
 
     /// <summary><paramref name="onScreen"/> runs work on the window's own thread.</summary>
-    public MainViewModel(SettingsStore store, CollectorConnection connection, TimeProvider time, Action<Action> onScreen)
+    public MainViewModel(SettingsStore store, CollectorConnection connection, TimeProvider time, Action<Action> onScreen, IAppUpdates? updates = null)
     {
         (_store, _connection, _time) = (store, connection, time);
         Settings = store.Load();
+        Updates = new UpdatesViewModel(updates, time);
+        Monitor = new MonitorViewModel(Updates);
         Opportunities = new OpportunitiesViewModel(this);
         SettingsScreen = new SettingsViewModel(this);
         connection.Changed += _ => onScreen(Refresh);
@@ -68,6 +72,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Headline = headline;
         Glow = AlertText is not null ? Glow.Gold : headline.Working ? Glow.Blue : headline.Mood == Mood.Problem ? Glow.Grey : Glow.None;
         Monitor.Show(_connection.Current, now, _time.LocalTimeZone);
+        _ = Updates.UpdateAsync(_connection.Current.Version);
         _ = Opportunities.UpdateAsync(_connection.Current, _connection.Client, now);
     }
 

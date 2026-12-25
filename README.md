@@ -14,6 +14,12 @@ Closing the window keeps the app in the tray, by the clock. To quit, right-click
 
 The item box beside a deal comes from Wowhead's own embed script. It can be turned off in Settings.
 
+## Install
+
+Download `KleptoMarket-win-Setup.exe` from the [newest release](https://github.com/dfsf5263/klepto-market-app/releases/latest) and run it. Windows warns that the publisher is unknown, because the app isn't signed: choose **More info**, then **Run anyway**.
+
+The app looks for a new version at startup and once a day. When one is ready, a button appears at the top of the window. It never restarts by itself.
+
 ## Build
 
 Needs the .NET 10 SDK on Windows.
@@ -24,5 +30,7 @@ dotnet test --solution KleptoMarket.App.slnx
 ```
 
 Settings are kept in `%APPDATA%\KleptoMarket`. The token is encrypted by Windows for your account on that PC. Set `KLEPTOMARKET_SETTINGS` to another folder to try things without touching your own settings.
+
+To release, raise the version in `Directory.Build.props`, push it, then push a tag such as `v0.1.0`. GitHub tests, packages and publishes it.
 
 KleptoMarket is not connected to or endorsed by Blizzard Entertainment.

@@ -36,9 +36,10 @@ public partial class App : Application
         }
 
         var connection = new CollectorConnection(TimeProvider.System);
-        _main = new MainViewModel(new SettingsStore(SettingsStore.DefaultFolder), connection, TimeProvider.System, work => Dispatcher.BeginInvoke(work));
+        _main = new MainViewModel(new SettingsStore(SettingsStore.DefaultFolder), connection, TimeProvider.System, work => Dispatcher.BeginInvoke(work), new AppUpdates());
         var window = new MainWindow(_main);
         _tray = new TrayIcon(window.BringForward, () => Quit(window));
+        _main.Updates.CloseRequested += () => Quit(window);
         _main.PropertyChanged += (_, _) => UpdateTray();
         UpdateTray();
 

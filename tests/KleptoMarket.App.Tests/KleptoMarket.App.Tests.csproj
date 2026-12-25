@@ -7,6 +7,7 @@
   <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
     <!-- For the pretend Collector -->
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
