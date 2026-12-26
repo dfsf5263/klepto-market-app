@@ -3,6 +3,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+using KleptoMarket.App.Game;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,10 +19,12 @@ public sealed class CollectorClient : IDisposable
 {
     private readonly HttpClient _http;
     private readonly string _token;
+    private readonly GameNames? _names;
 
-    public CollectorClient(Uri address, string token)
+    /// <summary><paramref name="names"/> fills in what the Collector has no name for.</summary>
+    public CollectorClient(Uri address, string token, GameNames? names = null)
     {
-        _token = token;
+        (_token, _names) = (token, names);
         _http = new HttpClient { BaseAddress = address, Timeout = TimeSpan.FromSeconds(15) };
     }
 
@@ -50,11 +53,22 @@ public sealed class CollectorClient : IDisposable
     public Task<StatusInfo> GetStatusAsync(CancellationToken ct) => GetAsync<StatusInfo>("/api/status", ct);
 
     /// <summary>Every deal of at least this profit (in copper) and return, however uncertain.</summary>
-    public Task<Opportunities> GetOpportunitiesAsync(long minProfit, decimal minReturn, CancellationToken ct) =>
-        GetAsync<Opportunities>(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"/api/opportunities?minConfidence=Low&limit=1000&minProfit={minProfit}&minReturn={minReturn}"), ct);
+    public async Task<Opportunities> GetOpportunitiesAsync(long minProfit, decimal minReturn, CancellationToken ct)
+    {
+        var found = await GetAsync<Opportunities>(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"/api/opportunities?minConfidence=Low&limit=1000&minProfit={minProfit}&minReturn={minReturn}"), ct);
+        return await NameAsync(items => found with { Deals = [.. found.Deals.Select(d => GameNames.Name(d, items))] }, ct) ?? found;
+    }
 
     /// <summary>The newest price of everything listed in a house.</summary>
-    public Task<IReadOnlyList<ItemPrice>> GetItemsAsync(int house, CancellationToken ct) => GetAsync<IReadOnlyList<ItemPrice>>($"/api/houses/{house}/items", ct);
+    public async Task<IReadOnlyList<ItemPrice>> GetItemsAsync(int house, CancellationToken ct)
+    {
+        var prices = await GetAsync<IReadOnlyList<ItemPrice>>($"/api/houses/{house}/items", ct);
+        return await NameAsync<IReadOnlyList<ItemPrice>>(items => [.. prices.Select(p => GameNames.Name(p, items))], ct) ?? prices;
+    }
+
+    /// <summary>The game's file is large, so it is read away from the window's thread.</summary>
+    private Task<T?> NameAsync<T>(Func<IReadOnlyDictionary<int, GameItem>, T> name, CancellationToken ct) where T : class =>
+        _names is null ? Task.FromResult<T?>(null) : Task.Run(() => (T?)name(_names.Items()), ct);
 
     /// <summary>One point for each hour the item was listed, oldest first.</summary>
     public Task<IReadOnlyList<HistoryPoint>> GetHistoryAsync(int house, ItemKey item, CancellationToken ct) => GetAsync<IReadOnlyList<HistoryPoint>>(ItemPath(house, item, "history"), ct);

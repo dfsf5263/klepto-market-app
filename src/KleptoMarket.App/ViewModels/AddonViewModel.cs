@@ -30,6 +30,9 @@ public sealed partial class AddonViewModel : ObservableObject
     [ObservableProperty] public partial string Heard { get; private set; } = "";
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(InstallCommand))] public partial bool CanInstall { get; private set; }
 
+    /// <summary>The Forever folder, or null when it isn't known.</summary>
+    public string? Game => _folder?.Game;
+
     public bool KeepUpdated
     {
         get => _main.Settings.UpdateAddon;

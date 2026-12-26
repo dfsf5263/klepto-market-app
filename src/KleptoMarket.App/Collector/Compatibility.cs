@@ -6,7 +6,7 @@ public enum Fit { Good, CollectorNewer, CollectorOlder, AppTooOld, CollectorTooO
 public static class Compatibility
 {
     /// <summary>The Collector release this app is built and tested against.</summary>
-    public static readonly Version BuiltFor = new(0, 6, 0);
+    public static readonly Version BuiltFor = new(0, 7, 0);
 
     /// <summary>The shape of data this app can read. With any other, it could misread prices.</summary>
     public const int DataVersion = 1;

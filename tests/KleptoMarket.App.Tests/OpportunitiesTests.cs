@@ -42,7 +42,7 @@ public sealed class OpportunitiesTests : IAsyncDisposable
     public async Task Shows_deals_in_the_order_given()
     {
         await ResultsAsync([.. Sample]);
-        Assert.Equal(["Sample Flask", "Item 900002", "Sample Ore"], Screen.Lines.Select(l => l.Name));
+        Assert.Equal(["Sample Flask", "Sample Helm of the Bear", "Sample Ore"], Screen.Lines.Select(l => l.Name));
         Assert.Equal("Alliance", Screen.Lines[0].House);
         Assert.Equal(("5g 10s", "3g 45s", "68%", "Within a day"), (Screen.Lines[0].Cost, Screen.Lines[0].Profit, Screen.Lines[0].Return, Screen.Lines[0].Speed));
         Assert.Equal(("Not known", "At once"), (Screen.Lines[1].Speed, Screen.Lines[2].Speed));
@@ -74,13 +74,13 @@ public sealed class OpportunitiesTests : IAsyncDisposable
     public async Task The_item_box_follows_the_selection_and_can_be_turned_off()
     {
         await ResultsAsync([.. Sample]);
-        Assert.Equal(900001, Screen.CardItem);
+        Assert.Equal(new ItemKey(900001, ""), Screen.CardItem);
         var changes = 0;
         Screen.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Screen.CardItem)) changes++; };
         await ResultsAsync([.. Sample]);
         Assert.Equal(0, changes); // the same item is not loaded again
         Screen.Selected = Screen.Lines[2];
-        Assert.Equal(900003, Screen.CardItem);
+        Assert.Equal(new ItemKey(900003, ""), Screen.CardItem);
         _main.SettingsScreen.ShowWowhead = false;
         Assert.Null(Screen.CardItem);
     }
@@ -148,7 +148,7 @@ public sealed class OpportunitiesTests : IAsyncDisposable
     public async Task Names_carry_their_rarity_and_types_are_short()
     {
         await ResultsAsync([.. Sample]);
-        Assert.Equal(["Common", null, "Uncommon"], Screen.Lines.Select(l => l.Quality));
+        Assert.Equal(["Common", "Uncommon", "Uncommon"], Screen.Lines.Select(l => l.Quality));
         Assert.Equal(("B2A", "Blackwater to Alliance (B2A)"), (Screen.Lines[1].ShortType, Screen.Lines[1].Type));
     }
 

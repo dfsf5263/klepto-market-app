@@ -128,7 +128,7 @@
     <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{StaticResource Text}"/><Setter Property="BorderThickness" Value="0"/>
     <Setter Property="RowBackground" Value="Transparent"/><Setter Property="HeadersVisibility" Value="Column"/><Setter Property="GridLinesVisibility" Value="Horizontal"/>
     <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource Line}"/><Setter Property="AutoGenerateColumns" Value="False"/><Setter Property="IsReadOnly" Value="True"/>
-    <Setter Property="SelectionMode" Value="Single"/><Setter Property="CanUserReorderColumns" Value="False"/><Setter Property="CanUserResizeRows" Value="False"/><Setter Property="RowHeight" Value="32"/>
+    <Setter Property="SelectionMode" Value="Single"/><Setter Property="CanUserReorderColumns" Value="False"/><Setter Property="CanUserResizeRows" Value="False"/><Setter Property="MinRowHeight" Value="32"/>
     <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
   </Style>
   <Style TargetType="DataGridColumnHeader">

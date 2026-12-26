@@ -9,8 +9,8 @@ namespace KleptoMarket.App.Game;
 public sealed record AddonNote(string Version, DateTimeOffset SavedAt, DateTimeOffset? PricesFrom);
 
 /// <summary>
-/// The addon's own files in one WoW Forever folder. Nothing else in the game's folder is ever written, and only the addon's own
-/// saved file is read.
+/// The addon's own files in one WoW Forever folder. Nothing else in the game's folder is ever written. Besides the addon's own saved
+/// file, only the game's list of item names is read, by <see cref="GameNames"/>.
 /// </summary>
 public sealed class AddonFolder(string game)
 {

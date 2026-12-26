@@ -41,7 +41,8 @@ public enum TimeToSell { Unknown, WithinADay, OneToThreeDays, ThreeToSevenDays, 
 
 /// <summary>Deals, best first. <c>Total</c> can be more than the number sent.</summary>
 public sealed record Opportunities(long Total, IReadOnlyList<FoundDeal> Deals);
-public sealed record FoundDeal(int BuyAtHouse, string? Name, string? Quality, DateTimeOffset FirstSeen, Deal Deal)
+/// <summary><c>Name</c> includes the version of gear with random stats. <c>VersionName</c> is that part alone, such as "of the Bear".</summary>
+public sealed record FoundDeal(int BuyAtHouse, string? Name, string? Quality, DateTimeOffset FirstSeen, Deal Deal, string? VersionName = null)
 {
     public DealKey Key => new(BuyAtHouse, Deal.Type, Deal.Item);
 }
@@ -51,12 +52,12 @@ public sealed record ItemKey(int ItemId, string Variant);
 /// <summary>Money is copper. Prices are per unit; cost and profit are for all the units.</summary>
 public sealed record Deal(DealType Type, ItemKey Item, int Units, long LowestPrice, long HighestPrice, long Cost, long SellPrice, long Profit,
     decimal ReturnPercent, long MostToPay, Confidence Confidence, string Reason, IReadOnlyList<string> Warnings, SellingOutlook? Selling);
-public sealed record SellingOutlook(SalesEstimate Sales, TimeToSell TimeToSell, long? DepositIfUnsold, long? LikelyDeposits);
+public sealed record SellingOutlook(SalesEstimate Sales, TimeToSell TimeToSell, long? DepositIfUnsold, long? LikelyDeposits, SalesEstimate? AllVersions = null);
 public sealed record SalesEstimate(double Low, double High, double Expected, int Days, Confidence Confidence = Confidence.Low);
 
-/// <summary>One item, or one version of it, in one house. Prices are copper per unit. <c>Quality</c> is its rarity, such as "Uncommon", or null when not known. <c>MarketValueBefore</c> is from the data before this.</summary>
+/// <summary>One item, or one version of it, in one house. Prices are copper per unit. <c>Quality</c> is its rarity, such as "Uncommon", or null when not known. <c>MarketValueBefore</c> is from the data before this. <c>AllVersionsPerDay</c> is the sales of every version together.</summary>
 public sealed record ItemPrice(int ItemId, string Variant, string? Name, string? Quality, long Lowest, long MarketValue, long Median, long Units, int Auctions,
-    long? MarketValueBefore, long? MarketValueDayAgo, SalesEstimate? SalesPerDay, SellThrough? SellThrough);
+    long? MarketValueBefore, long? MarketValueDayAgo, SalesEstimate? SalesPerDay, SellThrough? SellThrough, SalesEstimate? AllVersionsPerDay = null, string? VersionName = null);
 public sealed record SellThrough(double LowPercent, double HighPercent);
 public sealed record HistoryPoint(DateTimeOffset TakenAt, long Lowest, long MarketValue, long Median, long Units, int Auctions);
 

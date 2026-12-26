@@ -61,11 +61,9 @@ public sealed partial class FavoriteLine(MainViewModel main, Favorite favorite) 
         if (_known)
         {
             _price = Main.Prices.Find(HouseId, Key);
-            if (_price?.Quality is { } quality && quality != Quality)
-            {
-                Quality = quality;
-                Favorite = Favorite with { Quality = quality }; // saved with the next change, so it is there before the prices are
-            }
+            // Remembered, so they are right before the prices arrive and while none are listed.
+            (Name, Quality) = (_price?.Name ?? Name, _price?.Quality ?? Quality);
+            Favorite = Favorite with { Name = Name, Quality = Quality };
             IsUnseen = IsReached && (IsUnseen || !_told);
             _told = IsReached;
         }
@@ -92,7 +90,8 @@ public sealed partial class FavoritesViewModel : ObservableObject
         main.Prices.Changed += house =>
         {
             foreach (var line in Lines.Where(l => l.HouseId == house)) line.ShowPrice();
-            main.ShowAlerts();
+            if (main.Settings.Favorites.SequenceEqual(Lines.Select(l => l.Favorite))) main.ShowAlerts();
+            else Save();
         };
     }
 

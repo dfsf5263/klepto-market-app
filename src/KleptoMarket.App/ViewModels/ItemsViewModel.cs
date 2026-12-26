@@ -14,7 +14,7 @@ public sealed partial class ItemDetail(MainViewModel main, int house, ItemKey ke
     private const int MostDays = 30;
     private IReadOnlyList<HistoryPoint> _history = [];
 
-    public string Place => Main.Prices.HouseName(HouseId) + (Version.Length > 0 ? $", version {Version}" : "");
+    public string Place => Main.Prices.HouseName(HouseId);
     public DateTimeOffset? LoadedFor { get; private set; }
     [ObservableProperty] public partial IReadOnlyList<Fact> Facts { get; private set; } = [];
     [ObservableProperty] public partial Range Range { get; private set; } = Range.Week;
@@ -49,10 +49,11 @@ public sealed partial class ItemDetail(MainViewModel main, int house, ItemKey ke
         ];
         if (p.SalesPerDay is { Days: > 0 } s)
         {
-            facts.Add(new("Sales a day", $"About {Show.Number(s.Expected)} ({Show.Number(s.Low)} to {Show.Number(s.High)})"));
+            facts.Add(new("Sales a day", Show.PerDay(s)));
             facts.Add(new("Confidence", s.Confidence.ToString()));
         }
         else facts.Add(new("Sales a day", "Not known yet"));
+        if (p.AllVersionsPerDay is { Days: > 0 } all) facts.Add(new("All versions", Show.PerDay(all)));
         if (p.SellThrough is { } t) facts.Add(new("Sold each day", $"{Show.Number(t.LowPercent)}% to {Show.Number(t.HighPercent)}% of what is listed"));
         Facts = facts;
     }
@@ -101,7 +102,7 @@ public sealed partial class ItemsViewModel : ObservableObject
 
     public ItemPicker Picker { get; }
     [ObservableProperty] public partial ItemDetail? Detail { get; private set; }
-    [ObservableProperty] public partial int? CardItem { get; private set; }
+    [ObservableProperty] public partial ItemKey? CardItem { get; private set; }
     [ObservableProperty] public partial bool ShowTables { get; set; }
 
     public ItemsViewModel(MainViewModel main)
@@ -140,7 +141,7 @@ public sealed partial class ItemsViewModel : ObservableObject
         if (Detail == detail) _main.Refresh();
     }
 
-    public void ChooseCard() => CardItem = _main.Settings.ShowWowhead ? Detail?.Key.ItemId : null;
+    public void ChooseCard() => CardItem = _main.Settings.ShowWowhead ? Detail?.Key : null;
 
     /// <summary>Loads the chosen item's history when it has none yet or there are new results.</summary>
     public async Task UpdateAsync(Link link, CollectorClient? client, DateTimeOffset now)

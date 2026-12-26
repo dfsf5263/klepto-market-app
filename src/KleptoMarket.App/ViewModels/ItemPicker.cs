@@ -64,7 +64,7 @@ public sealed partial class ItemPicker : ObservableObject
     private void Read()
     {
         _all = HouseId is not { } house ? [] : [.. _main.Prices.Items(house).Select(p => new ItemLine(_main, house, p))
-            .OrderBy(l => !l.HasName).ThenBy(l => l.Name, StringComparer.OrdinalIgnoreCase).ThenBy(l => l.Version, StringComparer.Ordinal)];
+            .OrderBy(l => !l.HasName).ThenBy(l => l.Name, StringComparer.OrdinalIgnoreCase)];
         Fill();
     }
 

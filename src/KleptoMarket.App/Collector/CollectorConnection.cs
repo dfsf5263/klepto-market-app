@@ -1,4 +1,5 @@
 using System.Threading.Channels;
+using KleptoMarket.App.Game;
 
 namespace KleptoMarket.App.Collector;
 
@@ -19,6 +20,9 @@ public sealed class CollectorConnection(TimeProvider time) : IAsyncDisposable
     /// <summary>How long to wait after each failure in a row. The last one repeats.</summary>
     public IReadOnlyList<TimeSpan> RetryAfter { get; init; } = [TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(30)];
     public TimeSpan StatusEvery { get; init; } = TimeSpan.FromMinutes(1);
+
+    /// <summary>Fills in what the Collector has no name for. Set it before connecting.</summary>
+    public GameNames? Names { get; set; }
 
     private CancellationTokenSource? _stop;
     private Task _running = Task.CompletedTask;
@@ -45,7 +49,7 @@ public sealed class CollectorConnection(TimeProvider time) : IAsyncDisposable
 
     private async Task RunAsync(Uri address, string token, CancellationToken ct)
     {
-        using var client = new CollectorClient(address, token);
+        using var client = new CollectorClient(address, token, Names);
         Client = client;
         var failures = 0;
         while (!ct.IsCancellationRequested)

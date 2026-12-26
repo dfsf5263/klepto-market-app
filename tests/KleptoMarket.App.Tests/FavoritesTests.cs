@@ -42,14 +42,36 @@ public sealed class FavoritesTests : IAsyncDisposable
     [Fact]
     public async Task Items_are_listed_by_name_and_can_be_found()
     {
-        var picker = await PickerAsync(Samples.Read<ItemPrice[]>("items").Append(Flask with { ItemId = 5, Name = "Another Thing", Quality = "Rare" }).ToArray());
-        Assert.Equal(["Another Thing", "Sample Flask", "Item 900002"], picker.Lines.Select(l => l.Name)); // no name goes last
-        Assert.Equal(("Rare", "Common", null), (picker.Lines[0].Quality, picker.Lines[1].Quality, picker.Lines[2].Quality));
-        Assert.Equal("12345", picker.Lines[2].Version);
+        var picker = await PickerAsync(Samples.Read<ItemPrice[]>("items").Append(Flask with { ItemId = 5, Name = "Another Thing", Quality = "Rare" }).Append(Flask with { ItemId = 6, Variant = "12345", Name = null }).ToArray());
+        Assert.Equal(["Another Thing", "Sample Flask", "Sample Helm of the Bear", "Item 6 (version 12345)"], picker.Lines.Select(l => l.Name)); // no name goes last
+        Assert.Equal(("Rare", "Common", "Uncommon"), (picker.Lines[0].Quality, picker.Lines[1].Quality, picker.Lines[2].Quality));
+        Assert.Equal("https://www.wowhead.com/forever/item=900002?bonus=12722", picker.Lines[2].WowheadPage);
+        Assert.Contains("forever/item=900002?bonus=12722\"", ItemCard.Page(picker.Lines[2].Key));
         picker.Search = "FLASK";
         Assert.Equal("Sample Flask", Assert.Single(picker.Lines).Name);
         picker.Search = "nothing like it";
         Assert.Equal("Nothing listed with that name.", picker.Summary);
+    }
+
+    [Fact]
+    public async Task A_favorite_takes_a_better_name_and_keeps_it()
+    {
+        var picker = await PickerAsync(Flask with { Name = null });
+        _main.Favorites.ToggleCommand.Execute(picker.Lines[0]);
+        Assert.Equal("Item 900001", Assert.Single(_main.Settings.Favorites).Name);
+        await PricesAsync(Flask);
+        Assert.Equal("Sample Flask", Assert.Single(_main.Settings.Favorites).Name);
+        await PricesAsync(); // none listed
+        Assert.Equal("Sample Flask", Assert.Single(_main.Favorites.Lines).Name);
+    }
+
+    [Fact]
+    public async Task Sales_of_every_version_are_shown_apart()
+    {
+        var picker = await PickerAsync(Samples.Read<ItemPrice[]>("items"));
+        picker.Selected = picker.Lines[1];
+        Assert.Contains(new Fact("Sales a day", "Not known yet"), _main.Items.Detail!.Facts);
+        Assert.Contains(new Fact("All versions", "About 4 (0 to 12)"), _main.Items.Detail.Facts);
     }
 
     [Fact]

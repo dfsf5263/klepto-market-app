@@ -12,15 +12,15 @@ public abstract partial class MarketItem(MainViewModel main, int houseId, ItemKe
     public MainViewModel Main => main;
     public int HouseId => houseId;
     public ItemKey Key => key;
-    public string Name { get; } = name ?? $"Item {key.ItemId}";
+    /// <summary>Includes the version of gear with random stats, such as "of the Bear".</summary>
+    public string Name { get; protected set; } = name ?? $"Item {key.ItemId}" + (key.Variant.Length > 0 ? $" (version {key.Variant})" : "");
 
     /// <summary>The rarity, which gives the name its color.</summary>
     public string? Quality { get; protected set; } = quality;
 
-    /// <summary>Blizzard only gives a number for each version of gear with random stats.</summary>
-    public string Version => key.Variant;
     public bool IsFavorite => main.Favorites.Has(houseId, key);
-    public string WowheadPage => string.Create(CultureInfo.InvariantCulture, $"https://www.wowhead.com/forever/item={key.ItemId}");
+    public string WowheadPage => Wowhead(key);
+    public static string Wowhead(ItemKey key) => string.Create(CultureInfo.InvariantCulture, $"https://www.wowhead.com/forever/item={key.ItemId}") + (key.Variant.Length > 0 ? $"?bonus={Uri.EscapeDataString(key.Variant)}" : "");
 
     /// <summary>What screen readers say.</summary>
     public override string ToString() => Name;

@@ -45,11 +45,12 @@ public sealed partial class DealLine(MainViewModel main, int rank, FoundDeal fou
         if (d.Selling is { } s)
         {
             facts.Add(new("Sells in", Show.Speed(s.TimeToSell)));
-            if (s.Sales.Days > 0) facts.Add(new("Sales a day", $"About {Show.Number(s.Sales.Expected)} ({Show.Number(s.Sales.Low)} to {Show.Number(s.Sales.High)})"));
+            if (s.Sales.Days > 0) facts.Add(new("Sales a day", Show.PerDay(s.Sales)));
+            if (s.AllVersions is { Days: > 0 } all) facts.Add(new("All versions", Show.PerDay(all)));
             if (s.LikelyDeposits is { } likely) facts.Add(new("Likely deposits", $"{Show.Money(likely)}, not taken off the profit"));
             else if (s.DepositIfUnsold is { } unsold) facts.Add(new("Deposit if unsold", $"{Show.Money(unsold)}, not taken off the profit"));
         }
-        facts.Add(new("Item number", d.Item.ItemId + (d.Item.Variant.Length > 0 ? $", version {d.Item.Variant}" : "")));
+        facts.Add(new("Item number", d.Item.ItemId.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         return facts;
     }
 }
@@ -75,7 +76,7 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
     public ObservableCollection<DealLine> Lines { get; } = [];
     [ObservableProperty] public partial DealLine? Selected { get; set; }
     /// <summary>The item to show Wowhead's box for, or null for none.</summary>
-    [ObservableProperty] public partial int? CardItem { get; private set; }
+    [ObservableProperty] public partial ItemKey? CardItem { get; private set; }
     [ObservableProperty] public partial string Summary { get; private set; } = "";
     [ObservableProperty] public partial string? Empty { get; private set; } = "Waiting for deals from the Collector.";
     [ObservableProperty] public partial DealType? OnlyType { get; private set; }
@@ -97,7 +98,7 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
     partial void OnSelectedChanged(DealLine? value) => ChooseCard();
     public void ChooseCard()
     {
-        if (!_filling) CardItem = _main.Settings.ShowWowhead ? Selected?.Deal.Item.ItemId : null;
+        if (!_filling) CardItem = _main.Settings.ShowWowhead ? Selected?.Deal.Item : null;
     }
 
     partial void OnSearchChanged(string value) => Fill();

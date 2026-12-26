@@ -66,6 +66,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         FavoritesScreen = new FavoritesScreenViewModel(this);
         Opportunities = new OpportunitiesViewModel(this);
         Addon = new AddonViewModel(this, addon, findGame, time);
+        connection.Names = new GameNames(() => Addon.Game);
         SettingsScreen = new SettingsViewModel(this);
         connection.Changed += _ => onScreen(Refresh);
         if (Settings.Server is null || Settings.ProtectedToken is null) Screen = Screen.Settings;

@@ -23,13 +23,15 @@
     "sellThrough": {
       "lowPercent": 9.1,
       "highPercent": 31.1
-    }
+    },
+    "allVersionsPerDay": null,
+    "versionName": null
   },
   {
     "itemId": 900002,
-    "variant": "12345",
-    "name": null,
-    "quality": null,
+    "variant": "12722",
+    "name": "Sample Helm of the Bear",
+    "quality": "Uncommon",
     "lowest": 60000,
     "marketValue": 62000,
     "median": 65000,
@@ -38,6 +40,16 @@
     "marketValueBefore": null,
     "marketValueDayAgo": null,
     "salesPerDay": null,
-    "sellThrough": null
+    "sellThrough": null,
+    "allVersionsPerDay": {
+      "low": 0,
+      "high": 12,
+      "expected": 4,
+      "days": 2,
+      "daysWithSales": 2,
+      "daysWithClearSales": 0,
+      "confidence": "Low"
+    },
+    "versionName": "of the Bear"
   }
 ]

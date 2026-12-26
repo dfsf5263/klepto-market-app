@@ -27,7 +27,7 @@ The app looks for a new version at startup and once a day. When one is ready, a 
 
 ## In the game
 
-**Settings** can install the [KleptoMarket addon](https://github.com/dfsf5263/klepto-market-addon) and keep it updated. If something else updates it for you, turn off **Keep the addon updated from this app**. Whenever the addon is installed, the app saves your favorites and the newest deals and prices for it in `Interface\AddOns\KleptoMarket_Data`. It writes nothing else in the game's folder, and reads only what the addon saved.
+**Settings** can install the [KleptoMarket addon](https://github.com/dfsf5263/klepto-market-addon) and keep it updated. If something else updates it for you, turn off **Keep the addon updated from this app**. Whenever the addon is installed, the app saves your favorites and the newest deals and prices for it in `Interface\AddOns\KleptoMarket_Data`. It writes nothing else in the game's folder, and reads only what the addon saved and the game's own list of item names (`Cache\ADB`), which has the newest items.
 
 ## Build
 

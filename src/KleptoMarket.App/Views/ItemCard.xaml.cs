@@ -3,7 +3,9 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Threading;
+using KleptoMarket.App.Collector;
 using KleptoMarket.App.Settings;
+using KleptoMarket.App.ViewModels;
 using Microsoft.Web.WebView2.Core;
 
 namespace KleptoMarket.App.Views;
@@ -14,7 +16,7 @@ namespace KleptoMarket.App.Views;
 /// </summary>
 public partial class ItemCard
 {
-    public static readonly DependencyProperty ItemIdProperty = DependencyProperty.Register(nameof(ItemId), typeof(int?), typeof(ItemCard),
+    public static readonly DependencyProperty ItemProperty = DependencyProperty.Register(nameof(Item), typeof(ItemKey), typeof(ItemCard),
         new PropertyMetadata(null, (card, _) => ((ItemCard)card).ItemChanged()));
 
     /// <summary>At no height at all, the browser counts as hidden and stops running the page.</summary>
@@ -22,10 +24,10 @@ public partial class ItemCard
     private readonly DispatcherTimer _settle = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private Task<bool>? _ready;
 
-    public int? ItemId
+    public ItemKey? Item
     {
-        get => (int?)GetValue(ItemIdProperty);
-        set => SetValue(ItemIdProperty, value);
+        get => (ItemKey?)GetValue(ItemProperty);
+        set => SetValue(ItemProperty, value);
     }
 
     public ItemCard()
@@ -41,15 +43,15 @@ public partial class ItemCard
 
     private void ItemChanged()
     {
-        if (ItemId is null) Height = Shut;
+        if (Item is null) Height = Shut;
         _settle.Stop();
         _settle.Start();
     }
 
     private async Task ShowAsync()
     {
-        if (ItemId is null || !await (_ready ??= StartAsync())) return;
-        if (ItemId is { } id) Browser.NavigateToString(Page(id));
+        if (Item is null || !await (_ready ??= StartAsync())) return;
+        if (Item is { } item) Browser.NavigateToString(Page(item));
     }
 
     private async Task<bool> StartAsync()
@@ -69,19 +71,22 @@ public partial class ItemCard
         web.NavigationStarting += (_, e) => e.Cancel = !e.Uri.StartsWith("data:", StringComparison.Ordinal) && e.Uri != "about:blank"; // only the page below
         web.WebMessageReceived += (_, e) =>
         {
-            // "item number:height"
+            // "item:height"
             var parts = e.TryGetWebMessageAsString().Split(':');
-            if (parts.Length == 2 && parts[0] == ItemId?.ToString(CultureInfo.InvariantCulture) && double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var height))
+            if (parts.Length == 2 && Item is { } item && parts[0] == Mark(item) && double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var height))
                 Height = Math.Clamp(height, Shut, Tallest);
         };
         return true;
     }
 
+    /// <summary>Tells the page's messages apart when the item changes.</summary>
+    private static string Mark(ItemKey item) => $"{item.ItemId}-{Uri.EscapeDataString(item.Variant)}";
+
     /// <summary>
     /// Wowhead's box normally follows the mouse. This opens it once and keeps it still. The box grows as its parts arrive,
     /// so the page reports its height every time it changes.
     /// </summary>
-    public static string Page(int itemId) => $$"""
+    public static string Page(ItemKey item) => $$"""
         <!doctype html><meta charset="utf-8">
         <style>
           html, body { margin: 0; background: #14161b; overflow: hidden; }
@@ -91,13 +96,13 @@ public partial class ItemCard
           .wowhead-tooltip ~ .wowhead-tooltip { display: none !important; }
           .wowhead-tooltip { position: static !important; visibility: visible !important; max-width: 100% !important; }
         </style>
-        <a id="item" href="https://www.wowhead.com/forever/item={{itemId.ToString(CultureInfo.InvariantCulture)}}">item</a>
+        <a id="item" href="{{MarketItem.Wowhead(item)}}">item</a>
         <script>const whTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: false };</script>
         <script src="https://wow.zamimg.com/widgets/power.js"></script>
         <script>
           const link = document.getElementById('item');
           let tries = 0;
-          const tell = height => window.chrome.webview.postMessage('{{itemId.ToString(CultureInfo.InvariantCulture)}}:' + height);
+          const tell = height => window.chrome.webview.postMessage('{{Mark(item)}}:' + height);
           const timer = setInterval(() => {
             const box = document.querySelector('.wowhead-tooltip');
             if (box && box.textContent.trim().length > 12) {

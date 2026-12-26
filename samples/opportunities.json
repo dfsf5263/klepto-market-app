@@ -61,21 +61,23 @@
           "timeToSell": "WithinADay",
           "daysToSell": 0.38,
           "depositIfUnsold": 200,
-          "likelyDeposits": 20
+          "likelyDeposits": 20,
+          "allVersions": null
         },
         "score": 34480
-      }
+      },
+      "versionName": null
     },
     {
       "buyAtHouse": 117,
-      "name": null,
-      "quality": null,
+      "name": "Sample Helm of the Bear",
+      "quality": "Uncommon",
       "firstSeen": "2030-01-15T15:14:50Z",
       "deal": {
         "type": "BlackwaterToAlliance",
         "item": {
           "itemId": 900002,
-          "variant": "12345"
+          "variant": "12722"
         },
         "units": 1,
         "lowestPrice": 20000,
@@ -112,10 +114,20 @@
           "timeToSell": "Unknown",
           "daysToSell": null,
           "depositIfUnsold": null,
-          "likelyDeposits": null
+          "likelyDeposits": null,
+          "allVersions": {
+            "low": 0,
+            "high": 12,
+            "expected": 4,
+            "days": 2,
+            "daysWithSales": 2,
+            "daysWithClearSales": 0,
+            "confidence": "Low"
+          }
         },
         "score": 5920
-      }
+      },
+      "versionName": "of the Bear"
     },
     {
       "buyAtHouse": 111,
@@ -148,7 +160,8 @@
         "historyHours": 0,
         "selling": null,
         "score": 900
-      }
+      },
+      "versionName": null
     }
   ]
 }

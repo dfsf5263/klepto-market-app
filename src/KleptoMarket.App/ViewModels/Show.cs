@@ -49,5 +49,6 @@ public static partial class Show
         TimeToSell.OverAWeek => "Over a week", _ => "Not known",
     };
 
+    public static string PerDay(SalesEstimate s) => $"About {Number(s.Expected)} ({Number(s.Low)} to {Number(s.High)})";
     public static string Number(double n) => n.ToString(n < 10 ? "0.#" : "N0", CultureInfo.InvariantCulture);
 }

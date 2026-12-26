@@ -22,8 +22,7 @@
       <DataGrid.Columns>
         <DataGridTemplateColumn Width="36"><DataGridTemplateColumn.CellTemplate><DataTemplate><Button Style="{StaticResource Star}"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
         <DataGridTemplateColumn Header="Item" SortMemberPath="Name" Width="*"><DataGridTemplateColumn.CellTemplate><DataTemplate>
-          <DockPanel><TextBlock DockPanel.Dock="Right" Style="{StaticResource Label}" Text="{Binding Version}" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center" ToolTip="Blizzard's number for this version of the item's random stats"/>
-            <TextBlock Style="{StaticResource ItemName}" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DockPanel>
+          <TextBlock Style="{StaticResource ItemName}" Text="{Binding Name}" TextWrapping="Wrap" Margin="0,4"/>
         </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
         <DataGridTextColumn Header="Cheapest" Binding="{Binding Lowest}" SortMemberPath="Price.Lowest" Width="98" ElementStyle="{StaticResource {x:Type TextBlock}}"/>
         <DataGridTextColumn Header="Listed" Binding="{Binding Units}" SortMemberPath="Price.Units" Width="64" ElementStyle="{StaticResource {x:Type TextBlock}}"/>

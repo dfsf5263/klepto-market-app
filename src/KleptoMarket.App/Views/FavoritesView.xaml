@@ -20,7 +20,7 @@
                   <Button Style="{StaticResource Star}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                   <Button Grid.Column="1" Style="{StaticResource NavButton}" Padding="0,2" HorizontalAlignment="Left" Command="{Binding Main.OpenItemCommand}" CommandParameter="{Binding}" ToolTip="Show its prices and sales">
                     <StackPanel><TextBlock Style="{StaticResource ItemName}" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-                      <TextBlock Style="{StaticResource Label}" FontSize="11"><Run Text="{Binding HouseName, Mode=OneWay}"/> <Run Text="{Binding Version, Mode=OneWay}"/></TextBlock></StackPanel></Button>
+                      <TextBlock Style="{StaticResource Label}" FontSize="11"><Run Text="{Binding HouseName, Mode=OneWay}"/></TextBlock></StackPanel></Button>
                   <TextBlock Grid.Column="2" Text="{Binding Market}" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="3" Text="{Binding Cheapest}" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Style.Triggers><DataTrigger Binding="{Binding IsReached}" Value="True"><Setter Property="Foreground" Value="{StaticResource Gold}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
                   <TextBox Grid.Column="4" Padding="6,4" VerticalAlignment="Center" Text="{Binding AtOrBelow}" KeyDown="PriceKey" ToolTip="Alert me when the cheapest one costs this or less"/>

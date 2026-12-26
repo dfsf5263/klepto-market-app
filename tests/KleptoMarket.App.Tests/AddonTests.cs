@@ -172,7 +172,7 @@ public sealed class AddonTests : IAsyncDisposable
     {
         var items = Samples.Read<IReadOnlyList<ItemPrice>>("items");
         var text = AddonData.Write([new(111, "Alliance", Start, items), new(117, "Blackwater", Start.AddSeconds(-10), [items[0]])], Samples.Read<Opportunities>("opportunities").Deals,
-            [new(111, 900001, "", "Sample Flask", "Common", AtOrBelow: 8500), new(117, 900002, "12345", "Sample \"Quoted\" Helm", AtOrAbove: 70000)], Start.AddMinutes(2));
+            [new(111, 900001, "", "Sample Flask", "Common", AtOrBelow: 8500), new(117, 900002, "12722", "Sample \"Quoted\" Helm of the Bear", AtOrAbove: 70000)], Start.AddMinutes(2));
         var sample = Path.Combine(AppContext.BaseDirectory, "samples", "Data.lua");
         if (Environment.GetEnvironmentVariable("WRITE_SAMPLE") is { Length: > 0 } to) File.WriteAllText(to, text);
         else Assert.Equal(File.ReadAllText(sample).ReplaceLineEndings("\n"), text);
