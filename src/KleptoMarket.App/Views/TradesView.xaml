@@ -35,8 +35,7 @@
       <TextBlock Foreground="{StaticResource Gold}" Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,0,8"/>
     </WrapPanel>
     <Grid>
-      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition x:Name="UnsoldColumn" Width="270"/></Grid.ColumnDefinitions>
-      <DataGrid ItemsSource="{Binding Lines}" Margin="0,0,12,12">
+      <DataGrid ItemsSource="{Binding Lines}" Margin="0,0,6,12">
         <DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="Foreground" Value="{StaticResource Text}"/><Setter Property="ToolTip" Value="{Binding Help}"/>
           <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource Surface}"/></Trigger><DataTrigger Binding="{Binding Help}" Value=""><Setter Property="ToolTip" Value="{x:Null}"/></DataTrigger></Style.Triggers></Style></DataGrid.RowStyle>
         <DataGrid.Columns>
@@ -57,16 +56,6 @@
         </DataGrid.Columns>
       </DataGrid>
       <TextBlock Text="{Binding Empty}" Margin="8,48,20,0" TextWrapping="Wrap" IsHitTestVisible="False" Style="{StaticResource Label}"/>
-      <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14" VerticalAlignment="Top" Margin="0,0,6,12"><DockPanel>
-        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Heading}" Text="Bought, not sold yet" Margin="0,0,0,2" ToolTip="Items you used up, gave away or crafted with stay here, because the addon can't see that."/>
-        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,8" Text="From the auction house, with what you paid."/>
-        <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsControl ItemsSource="{Binding Unsold}"><ItemsControl.ItemTemplate><DataTemplate>
-          <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,4"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ItemLink}"/>
-            <StackPanel Grid.Column="1" Margin="8,2,4,0"><TextBlock Text="{Binding Cost}" HorizontalAlignment="Right"/><TextBlock Style="{StaticResource Small}" HorizontalAlignment="Right" Text="{Binding Units}"/></StackPanel>
-          </Grid></Border>
-        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
-      </DockPanel></Border>
     </Grid>
   </DockPanel>
 </UserControl>

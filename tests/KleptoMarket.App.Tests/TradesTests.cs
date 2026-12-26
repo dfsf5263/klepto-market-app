@@ -107,14 +107,13 @@ public sealed class TradesTests : IAsyncDisposable
         await UpdateAsync(0);
         var trades = _main.Trades;
         Assert.Equal([new("Profit today", "1g 81s 28c", "Up", "+ 47s 50c from items you didn't buy"), new("Last 7 days", "1g 81s 28c", "Up", "+ 47s 50c from items you didn't buy"),
-            new("Last 30 days", "1g 81s 28c", "Up", "+ 47s 50c from items you didn't buy"), new ProfitCard("Spent on unsold items", "2g 40s", "", "")], trades.Cards);
+            new ProfitCard("Last 30 days", "1g 81s 28c", "Up", "+ 47s 50c from items you didn't buy")], trades.Cards);
         Assert.Equal(["Expired", "Sold", "Sold", "Listed", "Bought"], trades.Lines.Select(l => l.What));
         var (expired, loot, sold) = (trades.Lines[0], trades.Lines[1], trades.Lines[2]);
         Assert.Equal(("-72c", "Down", "The deposit is lost."), (expired.Result, expired.Tone, expired.Help.Split('\n')[0]));
         Assert.Equal(("47s 50c", "Unknown", "cost unknown", false), (loot.Result, loot.Tone, loot.Note, loot.CanOpen));
         Assert.Equal(("1g 82s", "1g 60s", "3g 60s", "Sample Trader", true), (sold.Result, sold.Cost, sold.Price, sold.Who, sold.CanOpen));
         Assert.Contains("The auction house took 18s.", sold.Help);
-        Assert.Equal(("6 left", "2g 40s"), (Assert.Single(trades.Unsold).Units, trades.Unsold[0].Cost));
 
         trades.OnlyCommand.Execute(TradeFilter.Sold);
         Assert.Equal((2, "2 trades"), (trades.Lines.Count, trades.Summary));
@@ -133,7 +132,7 @@ public sealed class TradesTests : IAsyncDisposable
         var link = new Link(LinkState.Connected, Start, null, new LiveUpdate("0.8.0", 1, false, new Dictionary<int, DateTimeOffset>(), Start), Samples.Read<StatusInfo>("status"));
         await _main.Items.UpdateAsync(link, _client, Start);
         Assert.Equal("?limit=1000&item=900001&variant=", _server.TradesQuery);
-        Assert.Equal("Profit 1g 81s 28c.  47s 50c more from ones you didn't buy.  6 not sold yet, which cost you 2g 40s.", _main.Items.Detail!.TradesSummary);
+        Assert.Equal("Profit 1g 81s 28c.  47s 50c more from ones you didn't buy.", _main.Items.Detail!.TradesSummary);
         Assert.Equal("47s 50c, cost unknown", _main.Items.Detail.TradesTable!.Shown[1][4]);
         Assert.Equal("", _main.Items.Detail.Message);
     }

@@ -78,11 +78,9 @@ public sealed record SentTrades(string Ledger, IReadOnlyList<SentTrade> Trades);
 public sealed record TradesReceived(string Ledger, int Received, IReadOnlyList<int> Refused);
 
 /// <summary>The user's own trades, newest first. <c>Total</c> can be more than the number sent.</summary>
-public sealed record TradeBook(ProfitPeriods Profit, long UnsoldCost, int Total, IReadOnlyList<TradeInfo> Trades, IReadOnlyList<Holding> Holdings);
+public sealed record TradeBook(ProfitPeriods Profit, int Total, IReadOnlyList<TradeInfo> Trades);
 public sealed record ProfitPeriods(Earned Today, Earned Week, Earned Month, Earned All);
 /// <summary><c>Profit</c> covers only units with a known cost. <c>UnknownIncome</c> is what the others brought.</summary>
 public sealed record Earned(long Profit, long UnknownIncome);
 public sealed record TradeInfo(TradeType Type, DateTimeOffset At, string Who, int? House, int? ItemId, string Variant, string? Name, string? Quality, int Units, long Total, long Cut, long Deposit, int? Hours, bool Unsure,
     long? Cost, long? Profit, long UnknownIncome);
-/// <summary>Bought and not sold yet.</summary>
-public sealed record Holding(int ItemId, string Variant, string? Name, string? Quality, int Units, long Cost);

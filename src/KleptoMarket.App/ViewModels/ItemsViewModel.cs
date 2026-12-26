@@ -85,12 +85,7 @@ public sealed partial class ItemDetail(MainViewModel main, int house, ItemKey ke
         var book = await client.GetTradesAsync(Key, CancellationToken.None);
         TradesFrom = edition;
         var earned = book.Profit.All;
-        TradesSummary = string.Join("  ", new[]
-        {
-            $"Profit {Show.Money(earned.Profit)}.",
-            earned.UnknownIncome != 0 ? $"{Show.Money(earned.UnknownIncome)} more from ones you didn't buy." : null,
-            book.Holdings.Count > 0 ? $"{book.Holdings[0].Units:N0} not sold yet, which cost you {Show.Money(book.UnsoldCost)}." : null,
-        }.Where(s => s is not null));
+        TradesSummary = $"Profit {Show.Money(earned.Profit)}." + (earned.UnknownIncome != 0 ? $"  {Show.Money(earned.UnknownIncome)} more from ones you didn't buy." : "");
         TradesTable = book.Trades.Count == 0 ? null : new NumberTable(["When", "What", "Units", "Total", "Profit"], [.. book.Trades.Select(t => (IReadOnlyList<string>)
             [t.At.ToLocalTime().ToString("d MMM, h:mm tt", Words), TradeLine.Words(t.Type), $"{t.Units:N0}", t.Total == 0 ? "" : Show.Money(t.Total), t.Profit is { } p ? Show.Money(p) : t.UnknownIncome != 0 ? $"{Show.Money(t.UnknownIncome)}, cost unknown" : ""])]);
     }

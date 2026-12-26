@@ -17,7 +17,6 @@
       "unknownIncome": 4750
     }
   },
-  "unsoldCost": 24000,
   "total": 5,
   "trades": [
     {
@@ -114,16 +113,6 @@
       "cost": 40000,
       "profit": null,
       "unknownIncome": 0
-    }
-  ],
-  "holdings": [
-    {
-      "itemId": 900001,
-      "variant": "",
-      "name": "Sample Flask",
-      "quality": "Common",
-      "units": 6,
-      "cost": 24000
     }
   ]
 }

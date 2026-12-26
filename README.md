@@ -11,7 +11,7 @@ It is made to sit on a second monitor and never sends Windows notifications. The
 - **Opportunities** lists the deals, best first, with the reason and any warnings for each. Hover over a type to see what it means.
 - **Items** finds anything listed and shows its price history, its daily sales and what is listed at each price.
 - **Favorites** is for the items you want to watch. Star any item to add it, set the prices to be told about, and choose which deals turn the window gold.
-- **Trades** shows your real profit for today, 7 days and 30 days, everything you bought, listed and sold, and what your unsold items cost you. An item's page lists your own trades of it.
+- **Trades** shows your real profit for today, 7 days and 30 days, and everything you bought, listed and sold. Things you buy to use never count as a loss. An item's page lists your own trades of it.
 - **Monitor** shows whether the Collector is healthy.
 
 Favorites scroll across the top of the window with their market prices, green when the price went up with the newest data and red when it went down. Favorites are kept on your PC.

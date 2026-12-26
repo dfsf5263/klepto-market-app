@@ -79,8 +79,8 @@ public sealed class CollectorClient : IDisposable
     public async Task<TradeBook> GetTradesAsync(ItemKey? item, CancellationToken ct)
     {
         var book = await GetAsync<TradeBook>("/api/trades?limit=1000" + (item is null ? "" : $"&item={item.ItemId}&variant={Uri.EscapeDataString(item.Variant)}"), ct);
-        if (book.Trades.All(t => t.Name is not null) && book.Holdings.All(h => h.Name is not null)) return book;
-        return await NameAsync(items => book with { Trades = [.. book.Trades.Select(t => GameNames.Name(t, items))], Holdings = [.. book.Holdings.Select(h => GameNames.Name(h, items))] }, ct) ?? book;
+        if (book.Trades.All(t => t.Name is not null)) return book;
+        return await NameAsync(items => book with { Trades = [.. book.Trades.Select(t => GameNames.Name(t, items))] }, ct) ?? book;
     }
 
     /// <summary>Sending a trade twice does no harm.</summary>

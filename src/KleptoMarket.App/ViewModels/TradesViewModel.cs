@@ -57,12 +57,6 @@ public sealed class TradeLine(MainViewModel main, TradeInfo t, DateTimeOffset no
     };
 }
 
-public sealed class UnsoldLine(MainViewModel main, Holding h) : MarketItem(main, main.Prices.Houses.FirstOrDefault()?.Id ?? 0, new ItemKey(h.ItemId, h.Variant), h.Name, h.Quality)
-{
-    public string Units => $"{h.Units:N0} left";
-    public string Cost => Show.Money(h.Cost);
-}
-
 /// <summary>
 /// Passes the addon's trades to the Collector and shows what it worked out from them. The addon keeps each trade until
 /// <see cref="Received"/> says it arrived, so sending one again does no harm.
@@ -85,7 +79,6 @@ public sealed partial class TradesViewModel(MainViewModel main, TimeProvider tim
 
     [ObservableProperty] public partial IReadOnlyList<ProfitCard> Cards { get; private set; } = [];
     [ObservableProperty] public partial IReadOnlyList<TradeLine> Lines { get; private set; } = [];
-    [ObservableProperty] public partial IReadOnlyList<UnsoldLine> Unsold { get; private set; } = [];
     [ObservableProperty] public partial TradeFilter Filter { get; private set; }
     [ObservableProperty] public partial string Search { get; set; } = "";
     [ObservableProperty] public partial string Summary { get; private set; } = "";
@@ -162,11 +155,9 @@ public sealed partial class TradesViewModel(MainViewModel main, TimeProvider tim
 
     private void Show(TradeBook book, DateTimeOffset now)
     {
-        Cards = [ProfitCard.For("Profit today", book.Profit.Today), ProfitCard.For("Last 7 days", book.Profit.Week), ProfitCard.For("Last 30 days", book.Profit.Month),
-            new("Spent on unsold items", ViewModels.Show.Money(book.UnsoldCost), "", "")];
+        Cards = [ProfitCard.For("Profit today", book.Profit.Today), ProfitCard.For("Last 7 days", book.Profit.Week), ProfitCard.For("Last 30 days", book.Profit.Month)];
         _all = [.. book.Trades.Select(t => new TradeLine(main, t, now, time.LocalTimeZone))];
         _total = book.Total;
-        Unsold = [.. book.Holdings.Select(h => new UnsoldLine(main, h))];
         Edition++;
         ShowLines();
     }
@@ -185,7 +176,7 @@ public sealed partial class TradesViewModel(MainViewModel main, TimeProvider tim
         _cleared++;
         _sent.Clear();
         (_all, _total, _loadedFor, _lookAt, _retryAt) = ([], 0, null, default, default);
-        (Received, Cards, Lines, Unsold) = (new Dictionary<string, int>(), [], [], []);
+        (Received, Cards, Lines) = (new Dictionary<string, int>(), [], []);
         (Summary, Empty, Problem) = ("", "Loading...", "");
     }
 }
