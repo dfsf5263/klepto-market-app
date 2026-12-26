@@ -74,7 +74,7 @@ public sealed class AddonFolder(string game)
 
     public bool HasData => File.Exists(Path.Combine(AddOns, Data, DataFile));
 
-    /// <summary>The prices are a separate small addon, because CurseForge replaces the whole folder of any addon it updates.</summary>
+    /// <summary>The prices are a separate small addon, so updating the addon never touches them.</summary>
     public void WriteData(string text)
     {
         Replace(Path.Combine(AddOns, Data, DataFile), new UTF8Encoding(false).GetBytes(text));

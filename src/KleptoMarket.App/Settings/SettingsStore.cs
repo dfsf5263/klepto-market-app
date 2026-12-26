@@ -23,7 +23,7 @@ public sealed record AppSettings
     public decimal MinProfitGold { get; init; } = 5;
     public decimal MinReturn { get; init; } = 20;
     public string? GameFolder { get; init; }
-    /// <summary>Off for an addon that CurseForge looks after.</summary>
+    /// <summary>Whether the app keeps the addon updated.</summary>
     public bool UpdateAddon { get; init; }
     public string? WindowPlacement { get; init; }
 }
