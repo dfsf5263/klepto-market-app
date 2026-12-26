@@ -2,6 +2,7 @@
              xmlns:v="clr-namespace:KleptoMarket.App.Views"
              xmlns:c="clr-namespace:KleptoMarket.App.Collector" xmlns:m="clr-namespace:KleptoMarket.App.ViewModels">
   <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="Visible"/>
     <Style x:Key="Cell" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
   </UserControl.Resources>
   <DockPanel Margin="18,14,6,0">
@@ -21,7 +22,7 @@
         <TextBlock Style="{StaticResource Label}" Text="gold, return" VerticalAlignment="Center" Margin="6,0"/><TextBox Width="44" Padding="6,4" Text="{Binding MinReturn, UpdateSourceTrigger=PropertyChanged, Delay=600}"/>
         <TextBlock Style="{StaticResource Label}" Text="%" VerticalAlignment="Center" Margin="4,0,0,0"/>
       </StackPanel>
-      <CheckBox Content="Show early and uncertain deals" IsChecked="{Binding ShowEarly}" VerticalAlignment="Center" Margin="0,0,14,8" ToolTip="Deals the Collector has too little history to be sure of"/>
+      <CheckBox Content="Hide early and uncertain deals" IsChecked="{Binding HideEarly}" VerticalAlignment="Center" Margin="0,0,14,8" ToolTip="Deals with too little history to be sure of"/>
       <TextBlock Style="{StaticResource Label}" Text="{Binding Summary}" VerticalAlignment="Center" Margin="0,0,0,8"/>
     </WrapPanel>
     <Grid>
@@ -53,12 +54,15 @@
           <DataGridTextColumn Header="Type" Binding="{Binding ShortType}" Width="62"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource Cell}"><Setter Property="ToolTip" Value="{Binding TypeHelp}"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
           <DataGridTextColumn Header="Cost" Binding="{Binding Cost}" SortMemberPath="Deal.Cost" Width="94" ElementStyle="{StaticResource Cell}"/>
           <DataGridTextColumn Header="Profit" Binding="{Binding Profit}" SortMemberPath="Deal.Profit" Width="94" ElementStyle="{StaticResource Cell}"/>
-          <DataGridTextColumn Header="Return" Binding="{Binding Return}" SortMemberPath="Deal.ReturnPercent" Width="64" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTextColumn Header="Return" Binding="{Binding Return}" SortMemberPath="Deal.ReturnPercent" Width="72" ElementStyle="{StaticResource Cell}"/>
           <DataGridTextColumn Header="Sells in" Binding="{Binding Speed}" SortMemberPath="SpeedOrder" Width="84" ElementStyle="{StaticResource Cell}"/>
-          <DataGridTextColumn Header="Confidence" Binding="{Binding Deal.Confidence}" Width="84" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTextColumn Header="Confidence" Binding="{Binding Deal.Confidence}" Width="96" ElementStyle="{StaticResource Cell}"/>
         </DataGrid.Columns>
       </DataGrid>
-      <TextBlock Text="{Binding Empty}" Margin="8,48,20,0" TextWrapping="Wrap" IsHitTestVisible="False" Style="{StaticResource Label}"/>
+      <StackPanel Margin="8,48,20,0" HorizontalAlignment="Left" VerticalAlignment="Top">
+        <TextBlock Text="{Binding Empty}" TextWrapping="Wrap" IsHitTestVisible="False" Style="{StaticResource Label}"/>
+        <Button Content="Show all deals" Command="{Binding ShowAllCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" Visibility="{Binding CanShowAll, Converter={StaticResource Visible}}"/>
+      </StackPanel>
       <ScrollViewer x:Name="Details" Grid.Column="1" VerticalScrollBarVisibility="Auto">
         <StackPanel>
         <v:ItemCard Item="{Binding CardItem}" Margin="0,0,6,8"/>

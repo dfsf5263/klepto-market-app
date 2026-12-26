@@ -17,8 +17,8 @@ public sealed record FavoriteChange(ChangeKind Kind, int House, int ItemId, stri
 public sealed record AlertRules
 {
     public Confidence Confidence { get; init; } = Confidence.Medium;
-    public decimal MinProfitGold { get; init; }
-    public decimal MinReturn { get; init; }
+    public decimal MinProfitGold { get; init; } = 5;
+    public decimal MinReturn { get; init; } = 20;
     public bool Flips { get; init; } = true;
     public bool BlackwaterToAlliance { get; init; } = true;
     public bool Vendor { get; init; } = true;

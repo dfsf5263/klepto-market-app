@@ -141,8 +141,9 @@
   <Style TargetType="DataGridColumnHeader">
     <Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="Cursor" Value="Hand"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridColumnHeader">
-      <Border Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,6">
-        <StackPanel Orientation="Horizontal"><ContentPresenter/><TextBlock x:Name="Arrow" Foreground="{StaticResource Muted}" Margin="4,0,0,0"/></StackPanel>
+      <Border Background="Transparent" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,6,2,6">
+        <!-- Every column must leave room for its name and this arrow, which a test checks. -->
+        <StackPanel Orientation="Horizontal"><ContentPresenter/><TextBlock x:Name="Arrow" Foreground="{StaticResource Muted}" FontSize="10" VerticalAlignment="Center" Margin="4,0,0,0"/></StackPanel>
       </Border>
       <ControlTemplate.Triggers>
         <Trigger Property="SortDirection" Value="Ascending"><Setter TargetName="Arrow" Property="Text" Value="&#x25B2;"/></Trigger>

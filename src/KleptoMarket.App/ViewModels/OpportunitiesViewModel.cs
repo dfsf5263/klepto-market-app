@@ -81,14 +81,16 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
     [ObservableProperty] public partial string? Empty { get; private set; } = "Waiting for deals.";
     [ObservableProperty] public partial DealType? OnlyType { get; private set; }
     [ObservableProperty] public partial string Search { get; set; } = "";
-    [ObservableProperty] public partial bool ShowEarly { get; set; }
+    [ObservableProperty] public partial bool HideEarly { get; set; }
+    /// <summary>The list is empty, and something is chosen that "Show all deals" would undo.</summary>
+    [ObservableProperty] public partial bool CanShowAll { get; private set; }
     [ObservableProperty] public partial string MinProfit { get; set; }
     [ObservableProperty] public partial string MinReturn { get; set; }
 
     public OpportunitiesViewModel(MainViewModel main)
     {
         _main = main;
-        ShowEarly = main.Settings.ShowEarly;
+        HideEarly = !main.Settings.ShowEarly;
         MinProfit = main.Settings.MinProfitGold.ToString(CultureInfo.InvariantCulture);
         MinReturn = main.Settings.MinReturn.ToString(CultureInfo.InvariantCulture);
         main.Favorites.Changed += () => { foreach (var line in _all) line.FavoritesChanged(); };
@@ -102,10 +104,10 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
     }
 
     partial void OnSearchChanged(string value) => Fill();
-    partial void OnShowEarlyChanged(bool value)
+    partial void OnHideEarlyChanged(bool value)
     {
         if (!_ready) return;
-        _main.Settings = _main.Settings with { ShowEarly = value };
+        _main.Settings = _main.Settings with { ShowEarly = !value };
         Fill();
     }
     partial void OnMinProfitChanged(string value) { if (_ready && Show.Amount(value) is { } n) _main.Settings = _main.Settings with { MinProfitGold = n }; }
@@ -117,6 +119,9 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
         OnlyType = type;
         Fill();
     }
+
+    [RelayCommand]
+    private void ShowAll() => (MinProfit, MinReturn, HideEarly, Search) = ("0", "0", false, "");
 
     /// <summary>Loads the deals when there are new results or the smallest profit or return was changed. Safe to call as often as you like.</summary>
     public async Task UpdateAsync(Link link, CollectorClient? client, DateTimeOffset now)
@@ -175,11 +180,19 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
         Fill();
     }
 
+    private static string? Least(decimal profit, decimal @return)
+    {
+        List<string> least = [];
+        if (profit > 0) least.Add(string.Create(CultureInfo.InvariantCulture, $"{profit:0.##}g profit"));
+        if (@return > 0) least.Add(string.Create(CultureInfo.InvariantCulture, $"a {@return:0.##}% return"));
+        return least.Count > 0 ? string.Join(" and ", least) : null;
+    }
+
     private void Fill()
     {
         var chosen = Selected?.Found.Key;
         var ofType = _all.Where(x => (OnlyType is null || x.Deal.Type == OnlyType) && x.Name.Contains(Search.Trim(), StringComparison.OrdinalIgnoreCase)).ToList();
-        var shown = ShowEarly ? ofType : ofType.Where(x => x.Deal.Confidence > Confidence.Low).ToList();
+        var shown = HideEarly ? ofType.Where(x => x.Deal.Confidence > Confidence.Low).ToList() : ofType;
         _filling = true; // the selection is briefly empty, which shouldn't reload the item's box
         Lines.Clear();
         foreach (var line in shown) Lines.Add(line);
@@ -189,6 +202,9 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
 
         var hidden = ofType.Count - shown.Count;
         Summary = _loaded is null ? "" : $"{shown.Count:N0} deal{(shown.Count == 1 ? "" : "s")}" + (_total > _all.Count ? $", from the best {_all.Count:N0} of {_total:N0}" : "") + (hidden > 0 ? $", {hidden:N0} uncertain hidden" : "");
-        Empty = shown.Count > 0 ? null : _loaded is null ? "Waiting for deals." : hidden > 0 ? "Only uncertain deals right now. Tick the box above to see them." : "No deals match right now.";
+        var filtered = _loaded is { } limits && (limits.MinProfit > 0 || limits.MinReturn > 0) || HideEarly || Search.Trim().Length > 0;
+        CanShowAll = shown.Count == 0 && _loaded is not null && filtered;
+        Empty = shown.Count > 0 ? null : _loaded is null ? "Waiting for deals." : hidden > 0 ? "Only early and uncertain deals match right now." : Least(_loaded.Value.MinProfit, _loaded.Value.MinReturn) is { } least ? $"No deal makes at least {least} right now."
+            : filtered || OnlyType is not null ? "No deals match right now." : "No deals right now. New ones are looked for every hour.";
     }
 }

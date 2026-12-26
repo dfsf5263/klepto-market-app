@@ -13,7 +13,11 @@ public sealed class OpportunitiesTests : IAsyncDisposable
     private PretendCollector? _server;
     private int _hour;
 
-    public OpportunitiesTests() => _main = new MainViewModel(new SettingsStore(_folder), new CollectorConnection(TimeProvider.System), TimeProvider.System, work => work());
+    public OpportunitiesTests()
+    {
+        _main = new MainViewModel(new SettingsStore(_folder), new CollectorConnection(TimeProvider.System), TimeProvider.System, work => work());
+        _main.Settings = _main.Settings with { Alerts = new AlertRules { MinProfitGold = 0, MinReturn = 0 } }; // the made-up deals are small
+    }
     private OpportunitiesViewModel Screen => _main.Opportunities;
 
     /// <summary>The Collector works out these deals an hour later, and the app hears about it.</summary>
@@ -56,15 +60,15 @@ public sealed class OpportunitiesTests : IAsyncDisposable
     {
         await ResultsAsync([.. Sample]);
         Screen.Selected = Screen.Lines[2];
-        Screen.ShowEarly = false;
+        Screen.HideEarly = true;
         Assert.Equal(["Sample Flask", "Sample Ore"], Screen.Lines.Select(l => l.Name));
         Assert.Equal(("2 deals, 1 uncertain hidden", "Sample Ore"), (Screen.Summary, Screen.Selected.Name));
         Screen.Search = "flask";
         Assert.Equal("Sample Flask", Assert.Single(Screen.Lines).Name);
         Screen.Search = "";
         Screen.OnlyCommand.Execute(DealType.BlackwaterToAlliance);
-        Assert.Contains("Only uncertain deals", Screen.Empty);
-        Screen.ShowEarly = true;
+        Assert.Equal(("Only early and uncertain deals match right now.", true), (Screen.Empty, Screen.CanShowAll));
+        Screen.HideEarly = false;
         Assert.Single(Screen.Lines);
         Screen.OnlyCommand.Execute(null);
         Assert.Equal(3, Screen.Lines.Count);
@@ -94,7 +98,24 @@ public sealed class OpportunitiesTests : IAsyncDisposable
         await ResultsAsync();
         Assert.Contains("minProfit=25000&minReturn=10", _server!.DealsQuery);
         Assert.Equal((2.5m, 10m), (new SettingsStore(_folder).Load().MinProfitGold, new SettingsStore(_folder).Load().MinReturn));
-        Assert.Equal("No deals match right now.", Screen.Empty);
+        Assert.Equal(("No deal makes at least 2.5g profit and a 10% return right now.", true), (Screen.Empty, Screen.CanShowAll));
+
+        Screen.HideEarly = true;
+        Screen.ShowAllCommand.Execute(null);
+        await ResultsAsync();
+        Assert.Contains("minProfit=0&minReturn=0", _server.DealsQuery);
+        Assert.Equal(("0", "0", false), (Screen.MinProfit, Screen.MinReturn, Screen.HideEarly));
+        Assert.Equal(("No deals right now. New ones are looked for every hour.", false), (Screen.Empty, Screen.CanShowAll));
+    }
+
+    [Fact]
+    public async Task Starts_with_every_deal_but_only_good_ones_turn_the_banner_gold()
+    {
+        Assert.Equal((0m, 0m, false), (new AppSettings().MinProfitGold, new AppSettings().MinReturn, Screen.HideEarly));
+        _main.Settings = _main.Settings with { Alerts = new AlertRules() };
+        await ResultsAsync(Sample[2]);
+        await ResultsAsync(Sample[0], Sample[2]);
+        Assert.Equal((2, null), (Screen.Lines.Count, _main.AlertText)); // 3g profit is less than the usual 5g
     }
 
     [Fact]
@@ -127,7 +148,7 @@ public sealed class OpportunitiesTests : IAsyncDisposable
     [Fact]
     public async Task Uncertain_deals_turn_it_gold_when_asked_to()
     {
-        _main.Settings = _main.Settings with { Alerts = new AlertRules { Confidence = Confidence.Low } };
+        _main.Settings = _main.Settings with { Alerts = new AlertRules { Confidence = Confidence.Low, MinProfitGold = 0, MinReturn = 0 } };
         await ResultsAsync(Sample[2]);
         await ResultsAsync(Sample[1], Sample[2]);
         Assert.Equal("1 new deal, best 3g", _main.AlertText);

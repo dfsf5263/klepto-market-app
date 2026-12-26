@@ -27,8 +27,8 @@ public sealed record AppSettings
     public bool RulesWaiting { get; init; }
     public bool ShowTicker { get; init; } = true;
     public bool ShowWowhead { get; init; } = true;
-    public decimal MinProfitGold { get; init; } = 5;
-    public decimal MinReturn { get; init; } = 20;
+    public decimal MinProfitGold { get; init; }
+    public decimal MinReturn { get; init; }
     public string? GameFolder { get; init; }
     /// <summary>Whether the app keeps the addon updated.</summary>
     public bool UpdateAddon { get; init; }

@@ -84,7 +84,7 @@ public sealed class SharedFavoritesTests : IAsyncDisposable
         await UpdateAsync();
         Star(Flask);
         await UpdateAsync();
-        Assert.Equal(["add 1", "set 900001 80-", "rules High 0", "remove 900001"], _server.FavoriteChanges);
+        Assert.Equal(["add 1", "set 900001 80-", "rules High 50000", "remove 900001"], _server.FavoriteChanges);
         Assert.Empty(_main.Settings.Waiting);
         var reads = _server.FavoriteReads;
         await UpdateAsync();
@@ -126,7 +126,7 @@ public sealed class SharedFavoritesTests : IAsyncDisposable
 
         _server.Favorites = _server.Favorites with { Revision = 9, Favorites = [.. _server.Favorites.Favorites, Kept(7)] }; // meanwhile, on the website
         await UpdateAsync(since: 1);
-        Assert.Equal(["remove 5", "set 900001 60-", "rules Low 0"], _server.FavoriteChanges);
+        Assert.Equal(["remove 5", "set 900001 60-", "rules Low 50000"], _server.FavoriteChanges);
         Assert.Equal([(7, null), (Flask, 60)], Shown.OrderBy(s => s.Item1));
         Assert.Equal("", _main.Favorites.Note);
     }
