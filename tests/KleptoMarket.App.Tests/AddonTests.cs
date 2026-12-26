@@ -111,6 +111,7 @@ public sealed class AddonTests : IAsyncDisposable
         Assert.True(File.Exists(DataFile));
         Main.Addon.KeepUpdated = true;
         await ResultsAsync(2);
+        while (!Main.Addon.InstallCommand.CanExecute(null)) await Task.Delay(10, TestContext.Current.CancellationToken); // turning it on starts one by itself
         Assert.Equal(1, _releases.Downloads);
     }
 
