@@ -5,19 +5,26 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using KleptoMarket.App.Game;
+using KleptoMarket.App.Settings;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace KleptoMarket.App.Collector;
 
-public sealed class WrongTokenException() : Exception("The Collector refused the token.");
+public sealed class WrongTokenException() : Exception("The key wasn't accepted.");
 public sealed class NotACollectorException() : Exception("Something answered at that address, but it is not a Collector.");
 
-public sealed class BadAnswerException(string detail) : Exception(detail);
+public class BadAnswerException(string detail) : Exception(detail);
+/// <summary>It understood, but won't do it. The message says why.</summary>
+public sealed class RefusedException(string why) : BadAnswerException(why);
 
-/// <summary>Reads one Collector. It never sends anything but the token and the user's own trades.</summary>
+/// <summary>Reads one Collector. It never sends anything but the key and the user's own trades and favorites.</summary>
 public sealed class CollectorClient : IDisposable
 {
+    /// <summary>The website, which passes everything on to the Collector. KLEPTOMARKET_ADDRESS can point elsewhere, for trying things out.</summary>
+    public static Uri Home { get; } = ParseAddress(Environment.GetEnvironmentVariable("KLEPTOMARKET_ADDRESS")) ?? new Uri("https://ah.crowland.us");
+    public const string KeyStart = "km_";
+
     private readonly HttpClient _http;
     private readonly string _token;
     private readonly GameNames? _names;
@@ -41,10 +48,11 @@ public sealed class CollectorClient : IDisposable
             ? new Uri(uri.GetLeftPart(UriPartial.Authority)) : null;
     }
 
-    /// <summary>Needs no token, so it tells a wrong address from a wrong token.</summary>
+    /// <summary>Needs no key, so it tells a connection problem from a wrong key.</summary>
     public async Task<VersionInfo> GetVersionAsync(CancellationToken ct)
     {
         using var response = await _http.GetAsync("/version", ct);
+        if ((int)response.StatusCode >= 500) throw new HttpRequestException("It isn't ready."); // such as while it restarts
         if (!response.IsSuccessStatusCode) throw new NotACollectorException();
         try
         {
@@ -97,17 +105,34 @@ public sealed class CollectorClient : IDisposable
     }
 
     /// <summary>Sending a trade twice does no harm.</summary>
-    public Task<TradesReceived> SendTradesAsync(SentTrades trades, CancellationToken ct) => AskAsync<TradesReceived>(HttpMethod.Post, "/api/trades", JsonContent.Create(trades, options: CollectorJson.Options), ct);
+    public Task<TradesReceived> SendTradesAsync(SentTrades trades, CancellationToken ct) => AskAsync<TradesReceived>(HttpMethod.Post, "/api/trades", Body(trades), ct);
 
+    public Task<FavoriteList> GetFavoritesAsync(CancellationToken ct) => GetAsync<FavoriteList>("/api/favorites", ct);
+    /// <summary>Adds what isn't there yet. Favorites and rules the account already has stay as they are.</summary>
+    public Task<FavoriteList> AddFavoritesAsync(SentFavorites favorites, CancellationToken ct) => AskAsync<FavoriteList>(HttpMethod.Post, "/api/favorites", Body(favorites), ct);
+    public Task<FavoriteList> SetRulesAsync(DealRules rules, CancellationToken ct) => AskAsync<FavoriteList>(HttpMethod.Put, "/api/favorites/rules", Body(rules), ct);
+    public Task<FavoriteList> ChangeFavoriteAsync(FavoriteChange change, CancellationToken ct)
+    {
+        var path = $"/api/favorites/{change.House}/{change.ItemId}?variant={Uri.EscapeDataString(change.Variant)}";
+        return change.Kind switch
+        {
+            ChangeKind.Add => AddFavoritesAsync(new SentFavorites([new(change.House, change.ItemId, change.Variant)]), ct),
+            ChangeKind.Remove => AskAsync<FavoriteList>(HttpMethod.Delete, path, null, ct),
+            _ => AskAsync<FavoriteList>(HttpMethod.Put, path, Body(new TargetPrices(change.AtOrBelow, change.AtOrAbove)), ct),
+        };
+    }
+
+    private static JsonContent Body<T>(T value) => JsonContent.Create(value, options: CollectorJson.Options);
     private static string ItemPath(int house, ItemKey item, string part) => $"/api/houses/{house}/items/{item.ItemId}/{part}?variant={Uri.EscapeDataString(item.Variant)}";
 
     /// <summary>Opens the live connection. <paramref name="closed"/> is called if it drops.</summary>
-    public async Task<IAsyncDisposable> ListenAsync(Action<LiveUpdate> update, Action closed, CancellationToken ct)
+    public async Task<IAsyncDisposable> ListenAsync(Action<LiveUpdate> update, Action<FavoritesChanged> favorites, Action closed, CancellationToken ct)
     {
         var hub = new HubConnectionBuilder()
             .WithUrl(new Uri(_http.BaseAddress!, "/api/live"), o => o.AccessTokenProvider = () => Task.FromResult<string?>(_token))
             .AddJsonProtocol(o => CollectorJson.Configure(o.PayloadSerializerOptions)).Build();
         hub.On("update", update);
+        hub.On("favorites", favorites);
         hub.Closed += _ => { closed(); return Task.CompletedTask; };
         try
         {
@@ -139,6 +164,8 @@ public sealed class CollectorClient : IDisposable
     private static async Task<T> ReadAsync<T>(HttpResponseMessage response, CancellationToken ct)
     {
         if (response.StatusCode == HttpStatusCode.Unauthorized) throw new WrongTokenException();
+        if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.Conflict && response.Content.Headers.ContentType?.MediaType == "application/json" && await response.Content.ReadAsStringAsync(ct) is ['"', ..] why)
+            throw new RefusedException(JsonSerializer.Deserialize<string>(why)!);
         if (!response.IsSuccessStatusCode) throw new BadAnswerException($"It answered with error {(int)response.StatusCode}.");
         try { return await response.Content.ReadFromJsonAsync<T>(CollectorJson.Options, ct) ?? throw new BadAnswerException("Its answer was empty."); }
         catch (Exception e) when (e is JsonException or NotSupportedException) { throw new BadAnswerException("Its answer couldn't be read."); }

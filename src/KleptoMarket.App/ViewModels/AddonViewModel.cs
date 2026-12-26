@@ -80,6 +80,12 @@ public sealed partial class AddonViewModel : ObservableObject
         _main.Settings = _main.Settings with { GameFolder = game };
     }
 
+    /// <summary>Remembers where something was written, so uninstalling the app can take it away again.</summary>
+    private void KnowFolder(AddonFolder folder)
+    {
+        if (_main.Settings.GameFolder != folder.Game) _main.Settings = _main.Settings with { GameFolder = folder.Game };
+    }
+
     private void UseFolder(AddonFolder? found, string? gone)
     {
         _folder = found;
@@ -136,6 +142,7 @@ public sealed partial class AddonViewModel : ObservableObject
         try
         {
             await Task.Run(() => folder.WriteData(AddonData.Write(parts, deals, favorites, received, now)));
+            KnowFolder(folder);
             (_written, _writtenFavorites, _writtenReceived) = (loaded, favorites, received);
             Sent = $"The newest prices, from {Clock(parts.Min(p => p.TakenAt), now)}, are ready for the game.";
         }
@@ -162,6 +169,7 @@ public sealed partial class AddonViewModel : ObservableObject
             {
                 var zip = await _releases.DownloadAsync();
                 await Task.Run(() => folder.Install(zip));
+                KnowFolder(folder);
                 if (had is null) KeepUpdated = true;
                 Status = had is null ? $"Installed version {newest}. If WoW is open, close it and start it again." : $"Updated to version {newest}. The game uses it after the next reload.";
             }

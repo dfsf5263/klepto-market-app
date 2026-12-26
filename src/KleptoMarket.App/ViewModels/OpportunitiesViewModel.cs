@@ -78,7 +78,7 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
     /// <summary>The item to show Wowhead's box for, or null for none.</summary>
     [ObservableProperty] public partial ItemKey? CardItem { get; private set; }
     [ObservableProperty] public partial string Summary { get; private set; } = "";
-    [ObservableProperty] public partial string? Empty { get; private set; } = "Waiting for deals from the Collector.";
+    [ObservableProperty] public partial string? Empty { get; private set; } = "Waiting for deals.";
     [ObservableProperty] public partial DealType? OnlyType { get; private set; }
     [ObservableProperty] public partial string Search { get; set; } = "";
     [ObservableProperty] public partial bool ShowEarly { get; set; }
@@ -189,6 +189,6 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
 
         var hidden = ofType.Count - shown.Count;
         Summary = _loaded is null ? "" : $"{shown.Count:N0} deal{(shown.Count == 1 ? "" : "s")}" + (_total > _all.Count ? $", from the best {_all.Count:N0} of {_total:N0}" : "") + (hidden > 0 ? $", {hidden:N0} uncertain hidden" : "");
-        Empty = shown.Count > 0 ? null : _loaded is null ? "Waiting for deals from the Collector." : hidden > 0 ? "Only uncertain deals right now. Tick the box above to see them." : "No deals match right now.";
+        Empty = shown.Count > 0 ? null : _loaded is null ? "Waiting for deals." : hidden > 0 ? "Only uncertain deals right now. Tick the box above to see them." : "No deals match right now.";
     }
 }

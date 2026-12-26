@@ -35,6 +35,18 @@ public sealed class ConnectionTests
     }
 
     [Fact]
+    public async Task Hears_about_favorites_without_reading_the_status_again()
+    {
+        await using var server = await PretendCollector.StartAsync();
+        await using var connection = Quick();
+        await connection.UseAsync(server.Address, PretendCollector.Token);
+        await UntilAsync(connection, l => l.State == LinkState.Connected);
+        await server.TellAsync(new FavoriteList(7, null, []));
+        await UntilAsync(connection, l => l.FavoritesRevision == 7);
+        Assert.Equal(1, server.StatusReads);
+    }
+
+    [Fact]
     public async Task Comes_back_by_itself_and_keeps_the_last_data_meanwhile()
     {
         var server = await PretendCollector.StartAsync();
@@ -94,7 +106,7 @@ public sealed class ConnectionTests
         await using var connection = Quick();
         await connection.UseAsync(server.Address, PretendCollector.Token);
         await UntilAsync(connection, l => l.State == LinkState.BadAnswer);
-        Assert.Contains("couldn't be read", await SettingsViewModel.TryAsync(server.Address.ToString(), PretendCollector.Token));
+        Assert.True((await SettingsViewModel.TryAsync(server.Address, PretendCollector.Token)).Accepted);
     }
 
     [Fact]
@@ -108,17 +120,17 @@ public sealed class ConnectionTests
     }
 
     [Fact]
-    public async Task The_test_button_explains_each_problem()
+    public async Task Saving_a_key_explains_each_problem()
     {
         await using var server = await PretendCollector.StartAsync();
-        var address = server.Address.ToString();
-        Assert.StartsWith("It works.", await SettingsViewModel.TryAsync(address, PretendCollector.Token));
-        Assert.Contains("refused the token", await SettingsViewModel.TryAsync(address, "wrong"));
-        Assert.Contains("add the token", await SettingsViewModel.TryAsync(address, null));
-        Assert.Contains("isn't an address", await SettingsViewModel.TryAsync("  ", "x"));
+        var address = server.Address;
+        Assert.Equal((true, "It works. Your key is saved."), await SettingsViewModel.TryAsync(address, PretendCollector.Token));
+        var (accepted, words) = await SettingsViewModel.TryAsync(address, "wrong");
+        Assert.False(accepted);
+        Assert.Contains("wasn't accepted", words);
         server.DataVersion++;
-        Assert.Contains("Update the app", await SettingsViewModel.TryAsync(address, PretendCollector.Token));
+        Assert.Contains("Update it", (await SettingsViewModel.TryAsync(address, PretendCollector.Token)).Words);
         await server.DisposeAsync();
-        Assert.Contains("Nothing answered", await SettingsViewModel.TryAsync(address, "x"));
+        Assert.Contains("keeps trying", (await SettingsViewModel.TryAsync(address, "x")).Words);
     }
 }

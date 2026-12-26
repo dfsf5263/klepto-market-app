@@ -9,7 +9,10 @@
     <RootNamespace>KleptoMarket.App</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- What its settings folder and its start entry are called. An install test is built with another name, so it can't touch the real ones. -->
+    <OwnName Condition="'$(OwnName)' == ''">KleptoMarket</OwnName>
   </PropertyGroup>
+  <ItemGroup><AssemblyMetadata Include="OwnName" Value="$(OwnName)" /></ItemGroup>
   <ItemGroup>
     <!-- Windows Forms is only here for the tray icon. Its names clash with WPF's. -->
     <Using Remove="System.Windows.Forms" />

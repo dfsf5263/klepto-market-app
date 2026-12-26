@@ -3,18 +3,17 @@
   <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="18,18,6,6" MaxWidth="640" HorizontalAlignment="Left">
       <Border Style="{StaticResource Card}"><StackPanel>
-        <TextBlock Style="{StaticResource Heading}" Text="Collector"/>
-        <TextBlock Style="{StaticResource Label}" Text="Address, such as server:8080" Margin="0,0,0,4"/>
-        <TextBox Text="{Binding Server, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
-        <TextBlock Style="{StaticResource Label}" Text="Token" Margin="0,0,0,4"/>
-        <PasswordBox x:Name="TokenBox" PasswordChanged="TokenTyped" Margin="0,0,0,4"/>
-        <TextBlock Style="{StaticResource Label}" Text="A token is saved. Leave this empty to keep it." Visibility="{Binding HasSavedToken, Converter={StaticResource Visible}}"/>
-        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,4,0,12" Text="Windows encrypts the token, so only your account on this PC can read it."/>
-        <WrapPanel>
-          <Button Content="Test" Command="{Binding TestCommand}" Margin="0,0,8,0"/>
-          <Button Content="Save" Command="{Binding SaveCommand}" Margin="0,0,12,0"/>
-          <TextBlock Text="{Binding TestResult}" VerticalAlignment="Center" TextWrapping="Wrap"/>
-        </WrapPanel>
+        <TextBlock Style="{StaticResource Heading}" Text="App key"/>
+        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,10" Text="Your key connects the app to your account. Make one on the website, under Settings, and paste it here."/>
+        <DockPanel Margin="0,0,0,4">
+          <Button DockPanel.Dock="Right" Content="Save" Command="{Binding SaveKeyCommand}" Margin="8,0,0,0"/>
+          <PasswordBox x:Name="KeyBox" PasswordChanged="KeyTyped" AutomationProperties.Name="App key"/>
+        </DockPanel>
+        <TextBlock Style="{StaticResource Label}" Text="A key is saved. Leave this empty to keep it." Visibility="{Binding HasSavedKey, Converter={StaticResource Visible}}"/>
+        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="It still connects to the server address you entered before. Saving a key from the website replaces that." Visibility="{Binding UsesOwnServer, Converter={StaticResource Visible}}"/>
+        <TextBlock Text="{Binding KeyResult}" TextWrapping="Wrap" Margin="0,4,0,0"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Text}"/><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+        <Button Content="Get a key" Command="{Binding OpenKeyPageCommand}" HorizontalAlignment="Left" Margin="0,10,0,10" ToolTip="Opens your settings on the website"/>
+        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="Windows encrypts the key, so only your account on this PC can read it."/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
         <TextBlock Style="{StaticResource Heading}" Text="Window"/>
@@ -45,7 +44,7 @@
       <Border Style="{StaticResource Card}"><StackPanel>
         <TextBlock Style="{StaticResource Heading}" Text="Item details"/>
         <CheckBox Content="Show Wowhead's item box for the selected item" IsChecked="{Binding ShowWowhead}"/>
-        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="Wowhead can see which items you look at, like when you visit its site. It is never sent your token, prices or deals."/>
+        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="Wowhead can see which items you look at, like when you visit its site. It is never sent your key, prices or deals."/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
         <TextBlock Style="{StaticResource Heading}" Text="What the colors mean"/>

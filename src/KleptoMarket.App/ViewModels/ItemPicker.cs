@@ -31,7 +31,7 @@ public sealed partial class ItemPicker : ObservableObject
     [ObservableProperty] public partial string Search { get; set; } = "";
     [ObservableProperty] public partial IReadOnlyList<ItemLine> Lines { get; private set; } = [];
     [ObservableProperty] public partial ItemLine? Selected { get; set; }
-    [ObservableProperty] public partial string Summary { get; private set; } = "Waiting for prices from the Collector.";
+    [ObservableProperty] public partial string Summary { get; private set; } = "Waiting for prices.";
 
     public ItemPicker(MainViewModel main)
     {
@@ -76,7 +76,7 @@ public sealed partial class ItemPicker : ObservableObject
         var search = Search.Trim();
         Lines = search.Length == 0 ? _all : [.. _all.Where(l => l.Name.Contains(search, StringComparison.OrdinalIgnoreCase))];
         Select(chosen);
-        Summary = HouseId is not { } house || !_main.Prices.Has(house) ? "Waiting for prices from the Collector." : Lines.Count == 0 ? "Nothing listed with that name." : $"{Lines.Count:N0} listed";
+        Summary = HouseId is not { } house || !_main.Prices.Has(house) ? "Waiting for prices." : Lines.Count == 0 ? "Nothing listed with that name." : $"{Lines.Count:N0} listed";
     }
 
     /// <summary>Marks this item in the list, if it is there.</summary>

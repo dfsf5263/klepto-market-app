@@ -7,7 +7,9 @@ The Windows app for the private KleptoMarket Collector. This repo is public.
 
 ## Rules
 
-- Never put a server address, a token, trades or how the Collector works anything out in this repo.
+- Never put a home network address, a key, trades or how the Collector works anything out in this repo. The website's address, `ah.crowland.us`, is fine.
+- Favorites and deal rules belong to the account. The app keeps a copy, and changes wait there until they are sent.
+- Uninstalling removes only what the app made (`Leftovers.cs`), never another addon or what the addon saved.
 - The Collector calculates. The app shows its results and never works out a price, profit or confidence.
 - No Windows notifications or sounds. Alerts are colors inside the window.
 - `Compatibility.BuiltFor` is the Collector release this app is tested against. When it changes, copy that release's `samples/` here.

@@ -10,11 +10,11 @@ public partial class SettingsView
     public SettingsView()
     {
         InitializeComponent();
-        // A password box can't be bound, so clear it by hand once the token has been saved.
+        // A password box can't be bound, so clear it by hand once the key has been saved.
         DataContextChanged += (_, _) =>
         {
             if (DataContext is SettingsViewModel settings)
-                settings.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(settings.Token) && settings.Token.Length == 0) TokenBox.Clear(); };
+                settings.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(settings.Key) && settings.Key.Length == 0) KeyBox.Clear(); };
         };
     }
 
@@ -26,5 +26,5 @@ public partial class SettingsView
         if (picker.ShowDialog(Window.GetWindow(this)) == true) addon.Choose(picker.FolderName);
     }
 
-    private void TokenTyped(object sender, RoutedEventArgs e) => ((SettingsViewModel)DataContext).Token = TokenBox.Password;
+    private void KeyTyped(object sender, RoutedEventArgs e) => ((SettingsViewModel)DataContext).Key = KeyBox.Password;
 }

@@ -52,10 +52,23 @@ public sealed partial class FavoriteLine(MainViewModel main, Favorite favorite) 
         var empty = string.IsNullOrWhiteSpace(text);
         if ((empty || Show.ParseMoney(text) is > 0) && change(empty ? null : Show.ParseMoney(text)) is var asked && asked != Favorite)
         {
-            Favorite = asked;
-            IsUnseen = _told = false; // the next data can turn the banner gold, even for a price it has reached already
-            Main.Favorites.Save();
+            Use(asked);
+            Main.Favorites.Changing(new FavoriteChange(ChangeKind.SetPrices, HouseId, Key.ItemId, Key.Variant, asked.AtOrBelow, asked.AtOrAbove));
         }
+        OnPropertyChanged("");
+    }
+
+    private void Use(Favorite asked)
+    {
+        Favorite = asked;
+        IsUnseen = _told = false; // the next data can turn the banner gold, even for a price it has reached already
+    }
+
+    /// <summary>The prices to be told about, as the account has them.</summary>
+    public void Take(long? atOrBelow, long? atOrAbove)
+    {
+        if ((atOrBelow, atOrAbove) == (Favorite.AtOrBelow, Favorite.AtOrAbove)) return;
+        Use(Favorite with { AtOrBelow = atOrBelow, AtOrAbove = atOrAbove });
         OnPropertyChanged("");
     }
 
@@ -96,7 +109,7 @@ public sealed partial class FavoritesViewModel : ObservableObject
         {
             foreach (var line in Lines.Where(l => l.HouseId == house)) line.ShowPrice();
             if (main.Settings.Favorites.SequenceEqual(Lines.Select(l => l.Favorite))) main.ShowAlerts();
-            else Save();
+            else Keep();
         };
     }
 
@@ -106,7 +119,9 @@ public sealed partial class FavoritesViewModel : ObservableObject
     [RelayCommand]
     private void Toggle(MarketItem item)
     {
-        if (Lines.FirstOrDefault(l => l.Is(item.HouseId, item.Key)) is { } line) Lines.Remove(line);
+        var line = Lines.FirstOrDefault(l => l.Is(item.HouseId, item.Key));
+        var change = new FavoriteChange(line is null ? ChangeKind.Add : ChangeKind.Remove, item.HouseId, item.Key.ItemId, item.Key.Variant);
+        if (line is not null) Lines.Remove(line);
         else
         {
             line = new FavoriteLine(_main, new Favorite(item.HouseId, item.Key.ItemId, item.Key.Variant, item.Name, item.Quality));
@@ -114,7 +129,7 @@ public sealed partial class FavoritesViewModel : ObservableObject
             Lines.Add(line);
         }
         Listed();
-        Save();
+        Changing(change);
         Changed?.Invoke();
         _main.Refresh();
     }
@@ -125,9 +140,10 @@ public sealed partial class FavoritesViewModel : ObservableObject
         IsEmpty = Lines.Count == 0;
     }
 
-    public void Save()
+    /// <summary>Keeps them on this PC.</summary>
+    private void Keep()
     {
-        _main.Settings = _main.Settings with { Favorites = [.. Lines.Select(l => l.Favorite)] };
+        if (!_main.Settings.Favorites.SequenceEqual(Lines.Select(l => l.Favorite))) _main.Settings = _main.Settings with { Favorites = [.. Lines.Select(l => l.Favorite)] };
         _main.ShowAlerts();
     }
 
@@ -146,14 +162,22 @@ public sealed partial class FavoritesViewModel : ObservableObject
 }
 
 /// <summary>The deal rules, saved as soon as they change.</summary>
-public sealed class AlertRulesViewModel(MainViewModel main) : ObservableObject
+public sealed class AlertRulesViewModel : ObservableObject
 {
+    private readonly MainViewModel _main;
+
+    public AlertRulesViewModel(MainViewModel main)
+    {
+        _main = main;
+        main.Favorites.RulesChanged += () => OnPropertyChanged("");
+    }
+
     private AlertRules Rules
     {
-        get => main.Settings.Alerts;
+        get => _main.Settings.Alerts;
         set
         {
-            main.Settings = main.Settings with { Alerts = value };
+            if (value != _main.Settings.Alerts) _main.Favorites.ChangeRules(value);
             OnPropertyChanged("");
         }
     }

@@ -23,7 +23,8 @@ public sealed record StartChoices(bool WithWindows, bool InTray, bool WithGame)
 /// <summary>Windows' own entry for starting the app when this user signs in. A trial copy only pretends, so the real entry stays as it is.</summary>
 public static class SignInStart
 {
-    private const string Key = @"Software\Microsoft\Windows\CurrentVersion\Run", Name = "KleptoMarket";
+    private const string Key = @"Software\Microsoft\Windows\CurrentVersion\Run";
+    private static string Name => SettingsStore.OwnName;
     private static string? _pretend;
 
     /// <summary>The option it starts with, or null when it doesn't.</summary>

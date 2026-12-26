@@ -9,7 +9,11 @@ public enum LinkState { NotSetUp, Connecting, Connected, Unreachable, WrongToken
 /// Everything known about the connection right now. After a drop, <c>Live</c> and <c>Status</c> keep the last known values
 /// so the app can say how old its data is.
 /// </summary>
-public sealed record Link(LinkState State, DateTimeOffset Since, VersionInfo? Version = null, LiveUpdate? Live = null, StatusInfo? Status = null);
+public sealed record Link(LinkState State, DateTimeOffset Since, VersionInfo? Version = null, LiveUpdate? Live = null, StatusInfo? Status = null)
+{
+    /// <summary>The newest revision of the account's favorites it told about since connecting, or 0.</summary>
+    public int FavoritesRevision { get; init; }
+}
 
 /// <summary>
 /// Stays connected to the Collector: checks the version, listens for live updates, and keeps retrying when anything fails.
@@ -32,7 +36,7 @@ public sealed class CollectorConnection(TimeProvider time) : IAsyncDisposable
     public CollectorClient? Client { get; private set; }
     public event Action<Link>? Changed;
 
-    /// <summary>Connects to this Collector instead of any before it. No address or token means not set up.</summary>
+    /// <summary>Connects to this Collector instead of any before it. No address or key means not set up.</summary>
     public async Task UseAsync(Uri? address, string? token)
     {
         await StopAsync();
@@ -82,11 +86,11 @@ public sealed class CollectorConnection(TimeProvider time) : IAsyncDisposable
     /// <summary>Returns when the live connection drops.</summary>
     private async Task FollowAsync(CollectorClient client, Action connected, CancellationToken ct)
     {
-        var updates = Channel.CreateUnbounded<LiveUpdate>();
-        var status = await client.GetStatusAsync(ct); // before listening, because it gives the clearest answer about the token
-        await using var live = await client.ListenAsync(u => updates.Writer.TryWrite(u), () => updates.Writer.TryComplete(), ct);
+        var updates = Channel.CreateUnbounded<object>();
+        var status = await client.GetStatusAsync(ct); // before listening, because it gives the clearest answer about the key
+        await using var live = await client.ListenAsync(u => updates.Writer.TryWrite(u), f => updates.Writer.TryWrite(f), () => updates.Writer.TryComplete(), ct);
         connected();
-        Set(Current with { State = LinkState.Connected, Since = Current.State == LinkState.Connected ? Current.Since : time.GetUtcNow(), Status = status });
+        Set(Current with { State = LinkState.Connected, Since = Current.State == LinkState.Connected ? Current.Since : time.GetUtcNow(), Status = status, FavoritesRevision = 0 });
 
         while (true)
         {
@@ -96,8 +100,10 @@ public sealed class CollectorConnection(TimeProvider time) : IAsyncDisposable
             var first = await Task.WhenAny(next, due);
             if (first == next && !await next) return;
             var changed = false;
-            while (updates.Reader.TryRead(out var update))
+            while (updates.Reader.TryRead(out var news))
             {
+                if (news is FavoritesChanged favorites) Set(Current with { FavoritesRevision = favorites.Revision });
+                if (news is not LiveUpdate update) continue;
                 Set(Current with { Live = update });
                 changed = true;
             }

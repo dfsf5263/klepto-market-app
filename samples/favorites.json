@@ -1,0 +1,34 @@
+{
+  "revision": 7,
+  "rules": {
+    "confidence": "Medium",
+    "minProfit": 50000,
+    "minReturn": 20,
+    "types": [
+      "Flip",
+      "BlackwaterToAlliance",
+      "Vendor"
+    ],
+    "anyForFavorites": true
+  },
+  "favorites": [
+    {
+      "house": 111,
+      "itemId": 900001,
+      "variant": "",
+      "name": "Sample Flask",
+      "quality": "Common",
+      "atOrBelow": 4500,
+      "atOrAbove": null
+    },
+    {
+      "house": 117,
+      "itemId": 900002,
+      "variant": "12722",
+      "name": "Sample Helm of the Bear",
+      "quality": "Uncommon",
+      "atOrBelow": null,
+      "atOrAbove": 90000
+    }
+  ]
+}

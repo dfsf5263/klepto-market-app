@@ -18,7 +18,8 @@ public sealed class PriceBook
     /// <summary>In the Collector's order, the main house first.</summary>
     public IReadOnlyList<HouseFiles> Houses { get; private set; } = [];
 
-    public string HouseName(int id) => Houses.FirstOrDefault(h => h.Id == id)?.Name ?? $"House {id}";
+    /// <summary>Empty until the houses are known.</summary>
+    public string HouseName(int id) => Houses.FirstOrDefault(h => h.Id == id)?.Name ?? (Houses.Count == 0 ? "" : $"House {id}");
     public bool Has(int house) => _pages.ContainsKey(house);
     /// <summary>Which results a house's prices belong to.</summary>
     public DateTimeOffset? ResultsAt(int house) => _pages.GetValueOrDefault(house)?.ResultsAt;

@@ -58,6 +58,24 @@ public sealed class AddonFolder(string game)
         Replace(Path.Combine(AddOns, Data, Data + ".toc"), Encoding.ASCII.GetBytes(DataToc));
     }
 
+    /// <summary>
+    /// For uninstalling. Takes out these two folders and nothing else in the game. What the addon saved stays, because it can hold trades
+    /// that haven't been sent yet.
+    /// </summary>
+    public void Remove()
+    {
+        foreach (var name in new[] { Addon, Data })
+        {
+            var folder = new DirectoryInfo(Path.Combine(AddOns, name));
+            try
+            {
+                if (!File.Exists(Path.Combine(folder.FullName, name + ".toc"))) continue;
+                folder.Delete(recursive: folder.LinkTarget is null); // of a link, only the link goes
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // the rest can still go
+        }
+    }
+
     /// <summary>The game never sees half a file.</summary>
     private static void Replace(string file, byte[] bytes)
     {

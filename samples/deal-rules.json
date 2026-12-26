@@ -1,0 +1,11 @@
+{
+  "confidence": "Medium",
+  "minProfit": 50000,
+  "minReturn": 20,
+  "types": [
+    "Flip",
+    "BlackwaterToAlliance",
+    "Vendor"
+  ],
+  "anyForFavorites": true
+}

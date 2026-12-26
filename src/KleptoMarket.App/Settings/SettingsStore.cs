@@ -1,11 +1,12 @@
 using System.IO;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
 namespace KleptoMarket.App.Settings;
 
-/// <summary><c>ProtectedToken</c> can only be read by this Windows account on this PC.</summary>
+/// <summary><c>Server</c> is only set in settings from before the address was built in, and is used until a new key is saved. <c>ProtectedToken</c>, the app key, can only be read by this Windows account on this PC.</summary>
 public sealed record AppSettings
 {
     public string? Server { get; init; }
@@ -17,7 +18,13 @@ public sealed record AppSettings
     /// <summary>Version 0.1 had only this instead of rules. Loading turns it into one.</summary>
     public bool AlertOnEarly { get; init; }
     public AlertRules Alerts { get; init; } = new();
+    /// <summary>A copy of the account's, so they are there while it can't be reached. <c>Alerts</c> is too.</summary>
     public IReadOnlyList<Favorite> Favorites { get; init; } = [];
+    /// <summary>Whether the favorites from before they were shared have been added to the account.</summary>
+    public bool FavoritesShared { get; init; }
+    /// <summary>Changes the account doesn't have yet, oldest first.</summary>
+    public IReadOnlyList<FavoriteChange> Waiting { get; init; } = [];
+    public bool RulesWaiting { get; init; }
     public bool ShowTicker { get; init; } = true;
     public bool ShowWowhead { get; init; } = true;
     public decimal MinProfitGold { get; init; } = 5;
@@ -35,8 +42,9 @@ public sealed class SettingsStore(string folder)
 
     /// <summary>KLEPTOMARKET_SETTINGS can point elsewhere, for trying things out without touching the real settings.</summary>
     public static bool IsTrial => Environment.GetEnvironmentVariable("KLEPTOMARKET_SETTINGS") is { Length: > 0 };
-    public static string DefaultFolder => Environment.GetEnvironmentVariable("KLEPTOMARKET_SETTINGS") is { Length: > 0 } other ? other
-        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KleptoMarket");
+    public static string OwnName { get; } = typeof(SettingsStore).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().Single(a => a.Key == "OwnName").Value!;
+    public static string OwnFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), OwnName);
+    public static string DefaultFolder => Environment.GetEnvironmentVariable("KLEPTOMARKET_SETTINGS") is { Length: > 0 } other ? other : OwnFolder;
 
     /// <summary>A missing or damaged file gives the defaults, so the app always opens.</summary>
     public AppSettings Load()

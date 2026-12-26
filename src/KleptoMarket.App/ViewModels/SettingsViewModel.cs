@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net.Http;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -6,17 +7,18 @@ using KleptoMarket.App.Settings;
 
 namespace KleptoMarket.App.ViewModels;
 
-/// <summary>The token is only ever written into the box. A saved one is never shown again.</summary>
+/// <summary>The app key is only ever written into the box. A saved one is never shown again.</summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly MainViewModel _main;
     private readonly bool _ready;
     private StartChoices _start;
 
-    [ObservableProperty] public partial string Server { get; set; }
-    [ObservableProperty] public partial string Token { get; set; } = "";
-    [ObservableProperty] public partial bool HasSavedToken { get; private set; }
-    [ObservableProperty] public partial string TestResult { get; private set; } = "";
+    [ObservableProperty] public partial string Key { get; set; } = "";
+    [ObservableProperty] public partial bool HasSavedKey { get; private set; }
+    /// <summary>Settings from before the address was built in go on using their own until a new key is saved.</summary>
+    [ObservableProperty] public partial bool UsesOwnServer { get; private set; }
+    [ObservableProperty] public partial string KeyResult { get; private set; } = "";
     [ObservableProperty] public partial bool Animate { get; set; }
     [ObservableProperty] public partial bool AlwaysOnTop { get; set; }
     [ObservableProperty] public partial bool ShowTicker { get; set; }
@@ -28,7 +30,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     {
         _main = main;
         var s = main.Settings;
-        (Server, Animate, AlwaysOnTop, HasSavedToken) = (s.Server ?? "", s.Animate, s.AlwaysOnTop, SettingsStore.Unprotect(s.ProtectedToken) is not null);
+        (Animate, AlwaysOnTop, HasSavedKey) = (s.Animate, s.AlwaysOnTop, SettingsStore.Unprotect(s.ProtectedToken) is not null);
+        UsesOwnServer = HasSavedKey && s.Server is not null;
         (ShowTicker, ShowWowhead) = (s.ShowTicker, s.ShowWowhead);
         _start = StartChoices.From(SignInStart.Option, s.OpenWithGame);
         _ready = true;
@@ -59,57 +62,46 @@ public sealed partial class SettingsViewModel : ObservableObject
         OnPropertyChanged(nameof(OpenWithGame));
     }
 
-    private string? TokenToUse => Token.Trim() is { Length: > 0 } typed ? typed : SettingsStore.Unprotect(_main.Settings.ProtectedToken);
+    /// <summary>Where a key is made.</summary>
+    [RelayCommand] private static void OpenKeyPage() => Process.Start(new ProcessStartInfo(new Uri(CollectorClient.Home, "/settings").AbsoluteUri) { UseShellExecute = true });
 
+    /// <summary>Tries the key first. One that isn't accepted is not saved, so the one in use goes on working.</summary>
     [RelayCommand]
-    private async Task TestAsync()
+    private async Task SaveKeyAsync()
     {
-        TestResult = "Checking...";
-        TestResult = await TryAsync(Server, TokenToUse);
+        var typed = Key.Trim();
+        if (!typed.StartsWith(CollectorClient.KeyStart, StringComparison.Ordinal))
+        {
+            KeyResult = typed.Length == 0 ? "Paste your key into the box first." : $"That isn't an app key. It should start with {CollectorClient.KeyStart}.";
+            return;
+        }
+        KeyResult = "Checking...";
+        var (accepted, words) = await TryAsync(CollectorClient.Home, typed);
+        KeyResult = words;
+        if (!accepted) return;
+        _main.Settings = _main.Settings with { Server = null, ProtectedToken = SettingsStore.Protect(typed) };
+        (Key, HasSavedKey, UsesOwnServer) = ("", true, false);
+        await _main.ConnectAsync();
     }
 
-    /// <summary>One plain sentence on whether this address and token work.</summary>
-    public static async Task<string> TryAsync(string server, string? token)
+    /// <summary>Whether to save this key, and one plain sentence about it. While nothing can be reached the key is saved, because it may well be right.</summary>
+    public static async Task<(bool Accepted, string Words)> TryAsync(Uri address, string key)
     {
-        if (CollectorClient.ParseAddress(server) is not { } address) return "That isn't an address. It should look like server:8080.";
-        using var client = new CollectorClient(address, token ?? "");
+        using var client = new CollectorClient(address, key);
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(15));
         try
         {
             var version = await client.GetVersionAsync(limit.Token);
-            if (string.IsNullOrEmpty(token)) return $"Found Collector {version.CollectorVersion}. Now add the token.";
             switch (Compatibility.Check(version))
             {
-                case Fit.AppTooOld: return $"Found Collector {version.CollectorVersion}, but this app is too old for it. Update the app.";
-                case Fit.CollectorTooOld: return $"Found Collector {version.CollectorVersion}, but it is too old for this app. Update the server.";
+                case Fit.AppTooOld: return (true, "Saved, but this version of the app is too old. Update it.");
+                case Fit.CollectorTooOld: return (true, "Saved, but the server is too old for this version of the app.");
             }
             await client.GetStatusAsync(limit.Token);
-            return $"It works. Collector {version.CollectorVersion}.";
+            return (true, "It works. Your key is saved.");
         }
-        catch (WrongTokenException) { return "Found the Collector, but it refused the token."; }
-        catch (NotACollectorException) { return "Something answered at that address, but it isn't a Collector."; }
-        catch (BadAnswerException e) { return $"Found the Collector, but something is wrong with it. {e.Message}"; }
-        catch (Exception e) when (e is HttpRequestException or OperationCanceledException) { return "Nothing answered at that address."; }
-    }
-
-    [RelayCommand]
-    private async Task SaveAsync()
-    {
-        if (CollectorClient.ParseAddress(Server) is not { } address)
-        {
-            TestResult = "That isn't an address. It should look like server:8080.";
-            return;
-        }
-        var typed = Token.Trim();
-        _main.Settings = _main.Settings with
-        {
-            Server = address.GetLeftPart(UriPartial.Authority),
-            ProtectedToken = typed.Length > 0 ? SettingsStore.Protect(typed) : _main.Settings.ProtectedToken,
-        };
-        (Server, Token) = (_main.Settings.Server!, "");
-        HasSavedToken = _main.Settings.ProtectedToken is not null;
-        TestResult = HasSavedToken ? "Saved. Connecting." : "Saved. Now add the token.";
-        await _main.ConnectAsync();
+        catch (WrongTokenException) { return (false, "This key wasn't accepted, so it wasn't saved. Copy it again, or make a new one."); }
+        catch (Exception e) when (e is BadAnswerException or NotACollectorException or HttpRequestException or OperationCanceledException) { return (true, "Saved. Klepto Market can't be reached right now, so the app keeps trying."); }
     }
 
     [RelayCommand] private void ShowBlue() => _main.PreviewWorking();

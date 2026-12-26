@@ -32,6 +32,12 @@ public sealed class PretendCollector : IAsyncDisposable
     public List<SentTrades> TradesSent { get; } = [];
     public bool TradesFail { get; set; }
     public string? TradesQuery { get; private set; }
+    public FavoriteList Favorites { get; set; } = new(0, null, []);
+    public int FavoriteReads;
+    /// <summary>What was asked for, in order.</summary>
+    public List<string> FavoriteChanges { get; } = [];
+    public string? FavoritesRefused { get; set; }
+    public bool FavoritesFail { get; set; }
     public Uri Address => new(_app.Urls.Single());
 
     private PretendCollector(int port)
@@ -39,6 +45,7 @@ public sealed class PretendCollector : IAsyncDisposable
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(o => o.Listen(IPAddress.Loopback, port));
+        builder.Services.ConfigureHttpJsonOptions(o => CollectorJson.Configure(o.SerializerOptions));
         builder.Services.AddSignalR().AddJsonProtocol(o => CollectorJson.Configure(o.PayloadSerializerOptions));
         _app = builder.Build();
         _app.Use(async (context, next) =>
@@ -85,6 +92,22 @@ public sealed class PretendCollector : IAsyncDisposable
             TradesQuery = request.QueryString.Value;
             return TradesFail ? Results.StatusCode(503) : Results.Text(Samples.Text("trades"), "application/json");
         });
+        _app.MapGet("/api/favorites", () =>
+        {
+            Interlocked.Increment(ref FavoriteReads);
+            return FavoritesFail ? Results.StatusCode(503) : Results.Json(Favorites, CollectorJson.Options);
+        });
+        _app.MapPost("/api/favorites", (SentFavorites sent) => ChangeAsync($"add {sent.Favorites.Count}{(sent.Rules is null ? "" : " and rules")}", Favorites with
+        {
+            Rules = Favorites.Rules ?? sent.Rules,
+            Favorites = [.. Favorites.Favorites, .. sent.Favorites.Where(f => !Favorites.Favorites.Any(k => (k.House, k.ItemId, k.Variant) == (f.House, f.ItemId, f.Variant))).Select(f => new KeptFavorite(f.House, f.ItemId, f.Variant, "Sample Flask", "Common", f.AtOrBelow, f.AtOrAbove))],
+        }));
+        _app.MapPut("/api/favorites/rules", (DealRules rules) => ChangeAsync($"rules {rules.Confidence} {rules.MinProfit}", Favorites with { Rules = rules }));
+        _app.MapPut("/api/favorites/{house:int}/{item:int}", (int house, int item, string variant, TargetPrices targets) => ChangeAsync($"set {item} {targets.AtOrBelow}-{targets.AtOrAbove}", Favorites with
+        {
+            Favorites = [.. Favorites.Favorites.Where(f => (f.House, f.ItemId, f.Variant) != (house, item, variant)), new KeptFavorite(house, item, variant, "Sample Flask", "Common", targets.AtOrBelow, targets.AtOrAbove)],
+        }));
+        _app.MapDelete("/api/favorites/{house:int}/{item:int}", (int house, int item, string variant) => ChangeAsync($"remove {item}", Favorites with { Favorites = [.. Favorites.Favorites.Where(f => (f.House, f.ItemId, f.Variant) != (house, item, variant))] }));
         _app.MapHub<LiveHub>("/api/live");
     }
 
@@ -93,6 +116,22 @@ public sealed class PretendCollector : IAsyncDisposable
         var collector = new PretendCollector(port);
         await collector._app.StartAsync();
         return collector;
+    }
+
+    private async Task<IResult> ChangeAsync(string what, FavoriteList after)
+    {
+        if (FavoritesFail) return Results.StatusCode(503);
+        if (FavoritesRefused is { } why) return Results.Json(why, statusCode: 409);
+        FavoriteChanges.Add(what);
+        await TellAsync(after with { Revision = Favorites.Revision + 1 });
+        return Results.Json(Favorites, CollectorJson.Options);
+    }
+
+    /// <summary>The list as it is after a change somewhere, which every app is told about.</summary>
+    public Task TellAsync(FavoriteList after)
+    {
+        Favorites = after;
+        return _app.Services.GetRequiredService<IHubContext<LiveHub>>().Clients.All.SendAsync("favorites", new FavoritesChanged(1, after.Revision));
     }
 
     public Task SendAsync(LiveUpdate update) => _app.Services.GetRequiredService<IHubContext<LiveHub>>().Clients.All.SendAsync("update", update);

@@ -20,12 +20,12 @@ public sealed record Headline(Mood Mood, bool Working, string Title, string Deta
         var old = newest is { } n ? $" Showing data from {Clock(n, now, zone)}." : "";
         switch (link.State)
         {
-            case LinkState.NotSetUp: return new(Mood.Problem, false, "Not connected yet", "Add your Collector's address and token in Settings.");
+            case LinkState.NotSetUp: return new(Mood.Problem, false, "Not connected yet", "Paste your app key in Settings.");
             case LinkState.Connecting: return new(Mood.Quiet, false, "Connecting", "");
-            case LinkState.Unreachable: return new(Mood.Problem, false, "Can't reach the Collector", $"{since} Still trying.{old}");
-            case LinkState.WrongToken: return new(Mood.Problem, false, "The Collector refused the token", "Check the token in Settings.");
-            case LinkState.NotACollector: return new(Mood.Problem, false, "That address isn't a Collector", "Something answered, but it wasn't the Collector. Check the address in Settings.");
-            case LinkState.BadAnswer: return new(Mood.Problem, false, "The Collector gave a bad answer", $"{since} Still trying.{old}");
+            case LinkState.Unreachable: return new(Mood.Problem, false, "Can't reach Klepto Market", $"{since} Still trying.{old}");
+            case LinkState.WrongToken: return new(Mood.Problem, false, "Your app key wasn't accepted", "It may have been replaced or removed. Paste the current one in Settings.");
+            case LinkState.NotACollector: return new(Mood.Problem, false, "Can't reach Klepto Market", $"Something else answered, such as a Wi-Fi sign-in page. Still trying.{old}");
+            case LinkState.BadAnswer: return new(Mood.Problem, false, "Klepto Market gave a bad answer", $"{since} Still trying.{old}");
             case LinkState.AppTooOld: return new(Mood.Problem, false, "Update this app", $"Collector {link.Version?.CollectorVersion} sends data this version can't read safely.");
             case LinkState.CollectorTooOld: return new(Mood.Problem, false, "Update the Collector", $"It runs {link.Version?.CollectorVersion}, and this app needs {Compatibility.BuiltFor}.");
         }

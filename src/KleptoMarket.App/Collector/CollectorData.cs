@@ -84,3 +84,14 @@ public sealed record ProfitPeriods(Earned Today, Earned Week, Earned Month, Earn
 public sealed record Earned(long Profit, long UnknownIncome);
 public sealed record TradeInfo(TradeType Type, DateTimeOffset At, string Who, int? House, int? ItemId, string Variant, string? Name, string? Quality, int Units, long Total, long Cut, long Deposit, int? Hours, bool Unsure,
     long? Cost, long? Profit, long UnknownIncome);
+
+/// <summary>The rules for deals as the account keeps them. Money is copper.</summary>
+public sealed record DealRules(Confidence Confidence, long MinProfit, decimal MinReturn, IReadOnlyList<DealType> Types, bool AnyForFavorites);
+public sealed record TargetPrices(long? AtOrBelow, long? AtOrAbove);
+public sealed record SentFavorite(int House, int ItemId, string Variant, long? AtOrBelow = null, long? AtOrAbove = null);
+public sealed record SentFavorites(IReadOnlyList<SentFavorite> Favorites, DealRules? Rules = null);
+public sealed record KeptFavorite(int House, int ItemId, string Variant, string? Name, string? Quality, long? AtOrBelow, long? AtOrAbove);
+/// <summary>The account's favorites, in the order they were added. <c>Revision</c> goes up with every change. <c>Rules</c> is null until they are first set.</summary>
+public sealed record FavoriteList(int Revision, DealRules? Rules, IReadOnlyList<KeptFavorite> Favorites);
+/// <summary>The favorites were changed, here or somewhere else.</summary>
+public sealed record FavoritesChanged(int Person, int Revision);

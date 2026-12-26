@@ -71,7 +71,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         connection.Names = new GameNames(() => Addon.Game);
         SettingsScreen = new SettingsViewModel(this);
         connection.Changed += _ => onScreen(Refresh);
-        if (Settings.Server is null || Settings.ProtectedToken is null) Screen = Screen.Settings;
+        if (Settings.ProtectedToken is null) Screen = Screen.Settings;
         Refresh();
     }
 
@@ -82,7 +82,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Items.Clear();
         Prices.Clear();
         Trades.Clear();
-        return _connection.UseAsync(CollectorClient.ParseAddress(Settings.Server), SettingsStore.Unprotect(Settings.ProtectedToken));
+        Favorites.Reconnected();
+        return _connection.UseAsync(CollectorClient.ParseAddress(Settings.Server) ?? CollectorClient.Home, SettingsStore.Unprotect(Settings.ProtectedToken));
     }
 
     /// <summary>Also called every second or so to keep the times right.</summary>
@@ -99,6 +100,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _ = Prices.UpdateAsync(_connection.Current, _connection.Client, now, HousesNeeded());
         Items.Picker.ShowHouses();
         FavoritesScreen.Picker.ShowHouses();
+        _ = Favorites.UpdateAsync(_connection.Current, _connection.Client, now);
         _ = Trades.UpdateAsync(_connection.Current, _connection.Client, now);
         _ = Items.UpdateAsync(_connection.Current, _connection.Client, now);
         _ = Addon.UpdateAsync(_connection.Current, now);
