@@ -22,6 +22,9 @@ public sealed record AppSettings
     public bool ShowWowhead { get; init; } = true;
     public decimal MinProfitGold { get; init; } = 5;
     public decimal MinReturn { get; init; } = 20;
+    public string? GameFolder { get; init; }
+    /// <summary>Off for an addon that CurseForge looks after.</summary>
+    public bool UpdateAddon { get; init; }
     public string? WindowPlacement { get; init; }
 }
 
@@ -31,6 +34,7 @@ public sealed class SettingsStore(string folder)
     private readonly string _file = Path.Combine(folder, "settings.json");
 
     /// <summary>KLEPTOMARKET_SETTINGS can point elsewhere, for trying things out without touching the real settings.</summary>
+    public static bool IsTrial => Environment.GetEnvironmentVariable("KLEPTOMARKET_SETTINGS") is { Length: > 0 };
     public static string DefaultFolder => Environment.GetEnvironmentVariable("KLEPTOMARKET_SETTINGS") is { Length: > 0 } other ? other
         : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "KleptoMarket");
 

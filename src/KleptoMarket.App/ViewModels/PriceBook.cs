@@ -20,6 +20,8 @@ public sealed class PriceBook
 
     public string HouseName(int id) => Houses.FirstOrDefault(h => h.Id == id)?.Name ?? $"House {id}";
     public bool Has(int house) => _pages.ContainsKey(house);
+    /// <summary>Which results a house's prices belong to.</summary>
+    public DateTimeOffset? ResultsAt(int house) => _pages.GetValueOrDefault(house)?.ResultsAt;
     public IReadOnlyList<ItemPrice> Items(int house) => _pages.GetValueOrDefault(house)?.Items ?? [];
     public ItemPrice? Find(int house, ItemKey item) => _pages.GetValueOrDefault(house)?.ByKey.GetValueOrDefault(item);
 

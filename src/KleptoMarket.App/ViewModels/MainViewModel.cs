@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KleptoMarket.App.Collector;
+using KleptoMarket.App.Game;
 using KleptoMarket.App.Settings;
 using KleptoMarket.App.Shell;
 
@@ -38,6 +39,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public FavoritesScreenViewModel FavoritesScreen { get; }
     public MonitorViewModel Monitor { get; }
     public UpdatesViewModel Updates { get; }
+    public AddonViewModel Addon { get; }
     public SettingsViewModel SettingsScreen { get; }
 
     public AppSettings Settings
@@ -53,7 +55,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     }
 
     /// <summary><paramref name="onScreen"/> runs work on the window's own thread.</summary>
-    public MainViewModel(SettingsStore store, CollectorConnection connection, TimeProvider time, Action<Action> onScreen, IAppUpdates? updates = null)
+    public MainViewModel(SettingsStore store, CollectorConnection connection, TimeProvider time, Action<Action> onScreen, IAppUpdates? updates = null, IAddonReleases? addon = null, Func<string?>? findGame = null)
     {
         (_store, _connection, _time) = (store, connection, time);
         Settings = store.Load();
@@ -63,6 +65,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Items = new ItemsViewModel(this);
         FavoritesScreen = new FavoritesScreenViewModel(this);
         Opportunities = new OpportunitiesViewModel(this);
+        Addon = new AddonViewModel(this, addon, findGame, time);
         SettingsScreen = new SettingsViewModel(this);
         connection.Changed += _ => onScreen(Refresh);
         if (Settings.Server is null || Settings.ProtectedToken is null) Screen = Screen.Settings;
@@ -93,12 +96,13 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Items.Picker.ShowHouses();
         FavoritesScreen.Picker.ShowHouses();
         _ = Items.UpdateAsync(_connection.Current, _connection.Client, now);
+        _ = Addon.UpdateAsync(_connection.Current, now);
     }
 
     /// <summary>A house's prices are only loaded while something shows them.</summary>
     private HashSet<int> HousesNeeded()
     {
-        var needed = Favorites.Lines.Select(l => l.HouseId).ToHashSet();
+        var needed = Favorites.Lines.Select(l => l.HouseId).Concat(Addon.HousesNeeded).ToHashSet();
         if (Screen == Screen.Items && Items.Picker.HouseId is { } a) needed.Add(a);
         if (Screen == Screen.Favorites && FavoritesScreen.Picker.HouseId is { } b) needed.Add(b);
         return needed;

@@ -25,6 +25,10 @@ Download `KleptoMarket-win-Setup.exe` from the [newest release](https://github.c
 
 The app looks for a new version at startup and once a day. When one is ready, a button appears at the top of the window. It never restarts by itself.
 
+## In the game
+
+**Settings** can install the [KleptoMarket addon](https://github.com/dfsf5263/klepto-market-addon) and keep it updated. If something else updates it for you, turn off **Keep the addon updated from this app**. Whenever the addon is installed, the app saves the newest deals and prices for it in `Interface\AddOns\KleptoMarket_Data`. It writes nothing else in the game's folder, and reads only what the addon saved.
+
 ## Build
 
 Needs the .NET 10 SDK on Windows.

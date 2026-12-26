@@ -27,6 +27,17 @@
         <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="Closing the window keeps the app in the tray, by the clock. To quit, right-click its icon there."/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
+        <TextBlock Style="{StaticResource Heading}" Text="WoW addon"/>
+        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,10" Text="Puts the newest deals and prices in the game. A button above the auction house window tells you when there are new ones, and loads them when you click it."/>
+        <TextBlock Style="{StaticResource Label}" Text="WoW folder" Margin="0,0,0,4"/>
+        <TextBox Text="{Binding Addon.Folder, UpdateSourceTrigger=LostFocus}" Margin="0,0,0,12"/>
+        <Button Content="{Binding Addon.InstallText}" Command="{Binding Addon.InstallCommand}" HorizontalAlignment="Left" Margin="0,0,0,10"/>
+        <CheckBox Content="Keep the addon updated from this app" IsChecked="{Binding Addon.KeepUpdated}" ToolTip="Turn this off if CurseForge updates it for you"/>
+        <TextBlock Text="{Binding Addon.Status}" TextWrapping="Wrap"/>
+        <TextBlock Style="{StaticResource Label}" Text="{Binding Addon.Sent}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        <TextBlock Style="{StaticResource Label}" Text="{Binding Addon.Heard}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+      </StackPanel></Border>
+      <Border Style="{StaticResource Card}"><StackPanel>
         <TextBlock Style="{StaticResource Heading}" Text="Item details"/>
         <CheckBox Content="Show Wowhead's item box for the selected item" IsChecked="{Binding ShowWowhead}"/>
         <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="Wowhead can see which items you look at, like when you visit its site. It is never sent your token, prices or deals."/>

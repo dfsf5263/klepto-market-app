@@ -66,6 +66,11 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
     private bool _loading, _filling;
     private DateTimeOffset _retryAt, _flashedAt;
 
+    /// <summary>Which results and limits the list belongs to, or null when there is none.</summary>
+    public (DateTimeOffset ResultsAt, decimal MinProfit, decimal MinReturn)? Loaded => _loaded;
+    /// <summary>Every deal loaded, whatever the filters hide.</summary>
+    public IReadOnlyList<FoundDeal> AllDeals => [.. _all.Select(l => l.Found)];
+
     public ObservableCollection<DealLine> Lines { get; } = [];
     [ObservableProperty] public partial DealLine? Selected { get; set; }
     /// <summary>The item to show Wowhead's box for, or null for none.</summary>

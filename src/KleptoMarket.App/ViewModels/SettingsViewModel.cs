@@ -23,6 +23,8 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial bool ShowTicker { get; set; }
     [ObservableProperty] public partial bool ShowWowhead { get; set; }
 
+    public AddonViewModel Addon => _main.Addon;
+
     public SettingsViewModel(MainViewModel main)
     {
         _main = main;
