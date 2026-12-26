@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using KleptoMarket.App.Collector;
+using KleptoMarket.App.Settings;
 
 namespace KleptoMarket.App.Game;
 
@@ -12,7 +13,7 @@ public static class AddonData
     /// <summary>The addon reads only this. Raise it in both places when older addons could no longer read the file.</summary>
     public const int Format = 1;
 
-    public static string Write(IReadOnlyList<AddonHouse> houses, IReadOnlyList<FoundDeal> deals, DateTimeOffset now)
+    public static string Write(IReadOnlyList<AddonHouse> houses, IReadOnlyList<FoundDeal> deals, IReadOnlyList<Favorite> favorites, DateTimeOffset now)
     {
         var text = new StringBuilder("-- Written by the KleptoMarket app after every update. Money is copper per unit; cost and profit are for all the units.\nKleptoMarketData = {\n");
         text.Append(CultureInfo.InvariantCulture, $"format = {Format},\nwrittenAt = {now.ToUnixTimeSeconds()},\n");
@@ -28,6 +29,16 @@ public static class AddonData
             if (found.Name is not null) text.Append(CultureInfo.InvariantCulture, $", name = {LuaText.Quote(found.Name)}");
             if (found.Quality is not null) text.Append(CultureInfo.InvariantCulture, $", quality = {LuaText.Quote(found.Quality)}");
             text.Append(CultureInfo.InvariantCulture, $", units = {d.Units}, lowest = {d.LowestPrice}, highest = {d.HighestPrice}, mostToPay = {d.MostToPay}, cost = {d.Cost}, sell = {d.SellPrice}, profit = {d.Profit}, returnPercent = {d.ReturnPercent}, confidence = \"{d.Confidence}\" }},\n");
+        }
+
+        text.Append("},\nfavorites = {\n");
+        foreach (var f in favorites)
+        {
+            text.Append(CultureInfo.InvariantCulture, $"{{ house = {f.House}, item = {f.ItemId}, variant = {LuaText.Quote(f.Variant)}, name = {LuaText.Quote(f.Name)}");
+            if (f.Quality is not null) text.Append(CultureInfo.InvariantCulture, $", quality = {LuaText.Quote(f.Quality)}");
+            if (f.AtOrBelow is { } below) text.Append(CultureInfo.InvariantCulture, $", atOrBelow = {below}");
+            if (f.AtOrAbove is { } above) text.Append(CultureInfo.InvariantCulture, $", atOrAbove = {above}");
+            text.Append(" },\n");
         }
 
         // One long text per house loads at once, where tens of thousands of tables would slow the game's loading screen.

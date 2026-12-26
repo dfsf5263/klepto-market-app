@@ -73,6 +73,17 @@ public sealed class AddonTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task A_new_favorite_reaches_the_game_without_waiting_for_new_prices()
+    {
+        await Main.Addon.InstallCommand.ExecuteAsync(null);
+        await ResultsAsync(0);
+        Assert.DoesNotContain("atOrBelow", File.ReadAllText(DataFile));
+        Main.Settings = Main.Settings with { Favorites = [new Favorite(111, 900001, "", "Sample Flask", AtOrBelow: 8500)] };
+        await ResultsAsync(0);
+        Assert.Contains("name = \"Sample Flask\", atOrBelow = 8500 }", File.ReadAllText(DataFile));
+    }
+
+    [Fact]
     public async Task An_update_replaces_the_addon_and_keeps_the_prices()
     {
         await Main.Addon.InstallCommand.ExecuteAsync(null);
@@ -159,7 +170,8 @@ public sealed class AddonTests : IAsyncDisposable
     public void The_file_for_the_addon_matches_its_sample()
     {
         var items = Samples.Read<IReadOnlyList<ItemPrice>>("items");
-        var text = AddonData.Write([new(111, "Alliance", Start, items), new(117, "Blackwater", Start.AddSeconds(-10), [items[0]])], Samples.Read<Opportunities>("opportunities").Deals, Start.AddMinutes(2));
+        var text = AddonData.Write([new(111, "Alliance", Start, items), new(117, "Blackwater", Start.AddSeconds(-10), [items[0]])], Samples.Read<Opportunities>("opportunities").Deals,
+            [new(111, 900001, "", "Sample Flask", "Common", AtOrBelow: 8500), new(117, 900002, "12345", "Sample \"Quoted\" Helm", AtOrAbove: 70000)], Start.AddMinutes(2));
         var sample = Path.Combine(AppContext.BaseDirectory, "samples", "Data.lua");
         if (Environment.GetEnvironmentVariable("WRITE_SAMPLE") is { Length: > 0 } to) File.WriteAllText(to, text);
         else Assert.Equal(File.ReadAllText(sample).ReplaceLineEndings("\n"), text);

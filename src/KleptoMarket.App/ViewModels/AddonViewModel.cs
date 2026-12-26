@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using KleptoMarket.App.Collector;
 using KleptoMarket.App.Game;
+using KleptoMarket.App.Settings;
 
 namespace KleptoMarket.App.ViewModels;
 
@@ -17,6 +18,7 @@ public sealed partial class AddonViewModel : ObservableObject
     private readonly TimeProvider _time;
     private AddonFolder? _folder;
     private object? _written;
+    private IReadOnlyList<Favorite> _writtenFavorites = [];
     private bool _writing;
     private DateTimeOffset _lookAt, _writeAt, _checkAt;
 
@@ -89,10 +91,12 @@ public sealed partial class AddonViewModel : ObservableObject
         if (KeepUpdated && CanInstall && now >= _checkAt) await InstallAsync();
     }
 
-    /// <summary>Writes the file once every part of it belongs to the same results.</summary>
+    /// <summary>Writes the file once every part of it belongs to the same results, and again when a favorite changes.</summary>
     private async Task WriteAsync(Link link, DateTimeOffset now)
     {
-        if (_writing || now < _writeAt || link.Live is not { Working: false, ResultsAt: { } resultsAt } live || _main.Opportunities.Loaded is not { } loaded || loaded.ResultsAt != resultsAt || loaded.Equals(_written)) return;
+        if (_writing || now < _writeAt || link.Live is not { Working: false, ResultsAt: { } resultsAt } live || _main.Opportunities.Loaded is not { } loaded || loaded.ResultsAt != resultsAt) return;
+        IReadOnlyList<Favorite> favorites = [.. _main.Settings.Favorites];
+        if (loaded.Equals(_written) && favorites.SequenceEqual(_writtenFavorites)) return;
         var houses = _main.Prices.Houses.Where(h => live.Snapshots.ContainsKey(h.Id)).ToList();
         if (houses.Count == 0 || houses.Any(h => _main.Prices.ResultsAt(h.Id) != resultsAt)) return;
         var folder = _folder!;
@@ -101,8 +105,8 @@ public sealed partial class AddonViewModel : ObservableObject
         _writing = true;
         try
         {
-            await Task.Run(() => folder.WriteData(AddonData.Write(parts, deals, now)));
-            _written = loaded;
+            await Task.Run(() => folder.WriteData(AddonData.Write(parts, deals, favorites, now)));
+            (_written, _writtenFavorites) = (loaded, favorites);
             Sent = $"The newest prices, from {Clock(parts.Min(p => p.TakenAt), now)}, are ready for the game.";
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
