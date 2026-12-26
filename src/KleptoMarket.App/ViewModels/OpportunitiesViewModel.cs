@@ -17,6 +17,7 @@ public sealed partial class DealLine(MainViewModel main, int rank, FoundDeal fou
     public int Rank => rank;
     public string Type => Show.Type(Deal.Type);
     public string ShortType => Deal.Type == DealType.BlackwaterToAlliance ? "B2A" : Type;
+    public DealTypeHelp TypeHelp => DealTypeHelp.For(Deal.Type);
     public string House => house;
     public string Cost => Show.Money(Deal.Cost);
     public string Profit => Show.Money(Deal.Profit);
@@ -108,6 +109,18 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
     }
     partial void OnMinProfitChanged(string value) { if (_ready && Show.Amount(value) is { } n) _main.Settings = _main.Settings with { MinProfitGold = n }; }
     partial void OnMinReturnChanged(string value) { if (_ready && Show.Amount(value) is { } n) _main.Settings = _main.Settings with { MinReturn = n }; }
+
+    /// <summary>The explanations stay open until they are closed once.</summary>
+    public bool ShowTypeHelp => _main.Settings.ShowTypeHelp;
+    public string TypeHelpText => ShowTypeHelp ? "Hide explanations" : "What do these mean?";
+
+    [RelayCommand]
+    private void ToggleTypeHelp()
+    {
+        _main.Settings = _main.Settings with { ShowTypeHelp = !ShowTypeHelp };
+        OnPropertyChanged(nameof(ShowTypeHelp));
+        OnPropertyChanged(nameof(TypeHelpText));
+    }
 
     [RelayCommand]
     private void Only(DealType? type)

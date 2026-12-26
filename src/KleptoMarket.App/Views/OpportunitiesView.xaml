@@ -1,6 +1,6 @@
 <UserControl x:Class="KleptoMarket.App.Views.OpportunitiesView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:v="clr-namespace:KleptoMarket.App.Views"
-             xmlns:c="clr-namespace:KleptoMarket.App.Collector">
+             xmlns:c="clr-namespace:KleptoMarket.App.Collector" xmlns:m="clr-namespace:KleptoMarket.App.ViewModels">
   <UserControl.Resources>
     <Style x:Key="Cell" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
   </UserControl.Resources>
@@ -8,10 +8,11 @@
     <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
       <WrapPanel Margin="0,0,14,8">
         <RadioButton Content="All" IsChecked="True" Command="{Binding OnlyCommand}"/>
-        <RadioButton Content="Flips" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.Flip}"/>
-        <RadioButton Content="Blackwater to Alliance (B2A)" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.BlackwaterToAlliance}"/>
-        <RadioButton Content="Vendor" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.Vendor}"/>
-        <RadioButton Content="Weekly" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.Weekly}"/>
+        <RadioButton Content="Flips" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.Flip}" ToolTip="{x:Static m:DealTypeHelp.Flip}"/>
+        <RadioButton Content="Blackwater to Alliance (B2A)" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.BlackwaterToAlliance}" ToolTip="{x:Static m:DealTypeHelp.BlackwaterToAlliance}"/>
+        <RadioButton Content="Vendor" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.Vendor}" ToolTip="{x:Static m:DealTypeHelp.Vendor}"/>
+        <RadioButton Content="Weekly" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.Weekly}" ToolTip="{x:Static m:DealTypeHelp.Weekly}"/>
+        <Button Content="{Binding TypeHelpText}" Command="{Binding ToggleTypeHelpCommand}" Padding="10,5" Margin="4,0,0,0"/>
       </WrapPanel>
       <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
         <TextBlock Style="{StaticResource Label}" Text="Find" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBox Width="130" Padding="6,4" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/>
@@ -24,6 +25,17 @@
       <CheckBox Content="Show early and uncertain deals" IsChecked="{Binding ShowEarly}" VerticalAlignment="Center" Margin="0,0,14,8" ToolTip="Deals the Collector has too little history to be sure of"/>
       <TextBlock Style="{StaticResource Label}" Text="{Binding Summary}" VerticalAlignment="Center" Margin="0,0,0,8"/>
     </WrapPanel>
+    <Border DockPanel.Dock="Top" Padding="16,12,4,2">
+      <Border.Style><Style TargetType="Border" BasedOn="{StaticResource Card}"><Style.Triggers><DataTrigger Binding="{Binding ShowTypeHelp}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style>
+      <ItemsControl ItemsSource="{x:Static m:DealTypeHelp.All}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate><DataTemplate><StackPanel Margin="0,0,16,10">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,0,2"/>
+          <TextBlock Text="{Binding What}" TextWrapping="Wrap"/>
+          <TextBlock Style="{StaticResource Label}" Text="{Binding Remember}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+        </StackPanel></DataTemplate></ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="310"/></Grid.ColumnDefinitions>
       <DataGrid ItemsSource="{Binding Lines}" SelectedItem="{Binding Selected}" SelectionChanged="DealChosen" Margin="0,0,12,12">
@@ -50,7 +62,7 @@
         <DataGrid.Columns>
           <DataGridTextColumn Header="#" Binding="{Binding Rank}" Width="46" ElementStyle="{StaticResource Label}"/>
           <DataGridTemplateColumn Header="Item" SortMemberPath="Name" Width="*" MinWidth="110"><DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource ItemName}" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
-          <DataGridTextColumn Header="Type" Binding="{Binding ShortType}" Width="68" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTextColumn Header="Type" Binding="{Binding ShortType}" Width="68"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock" BasedOn="{StaticResource Cell}"><Setter Property="ToolTip" Value="{Binding TypeHelp}"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
           <DataGridTextColumn Header="Cost" Binding="{Binding Cost}" SortMemberPath="Deal.Cost" Width="105" ElementStyle="{StaticResource Cell}"/>
           <DataGridTextColumn Header="Profit" Binding="{Binding Profit}" SortMemberPath="Deal.Profit" Width="105" ElementStyle="{StaticResource Cell}"/>
           <DataGridTextColumn Header="Return" Binding="{Binding Return}" SortMemberPath="Deal.ReturnPercent" Width="72" ElementStyle="{StaticResource Cell}"/>
@@ -67,6 +79,7 @@
           <StackPanel>
             <DockPanel Margin="0,0,0,2"><Button DockPanel.Dock="Right" Style="{StaticResource Star}" FontSize="18" VerticalAlignment="Top"/><TextBlock Style="{StaticResource ItemName}" FontSize="15" FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap"/></DockPanel>
             <TextBlock Style="{StaticResource Label}" Margin="0,0,0,12"><Run Text="{Binding Type, Mode=OneWay}"/>, <Run Text="{Binding Deal.Confidence, Mode=OneWay}"/> confidence</TextBlock>
+            <TextBlock Text="{Binding TypeHelp.What}" TextWrapping="Wrap" Margin="0,0,0,12"/>
             <ItemsControl ItemsSource="{Binding Facts}" ItemTemplate="{StaticResource FactRow}"/>
             <WrapPanel Margin="0,6,0,4"><Button Content="Prices and sales" Command="{Binding Main.OpenItemCommand}" CommandParameter="{Binding}" Margin="0,0,8,4" Padding="10,7" ToolTip="Shows this item on the Items screen"/><Button Content="Open on Wowhead" Command="{Binding OpenWowheadCommand}" Margin="0,0,0,4" Padding="10,7" ToolTip="Opens the item's page in your browser"/></WrapPanel>
             <TextBlock Text="Why" FontWeight="SemiBold" Margin="0,8,0,4"/>

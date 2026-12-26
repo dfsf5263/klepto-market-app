@@ -8,7 +8,7 @@ It is made to sit on a second monitor and never sends Windows notifications. The
 - **Gold:** a deal was found or a favorite reached your price, until you click the top of the window
 - **Grey:** the connection or the data needs attention
 
-- **Opportunities** lists the deals, best first, with the reason and any warnings for each.
+- **Opportunities** lists the deals, best first, with the reason and any warnings for each. It also explains what each type of deal is.
 - **Items** finds anything listed and shows its price history, its daily sales and what is listed at each price.
 - **Favorites** is for the items you want to watch. Star any item to add it, set the prices to be told about, and choose which deals turn the window gold.
 - **Monitor** shows whether the Collector is healthy.

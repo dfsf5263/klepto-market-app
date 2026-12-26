@@ -14,6 +14,7 @@ public sealed record AppSettings
     public bool AlwaysOnTop { get; init; }
     public bool OpenWithGame { get; init; }
     public bool ShowEarly { get; init; } = true;
+    public bool ShowTypeHelp { get; init; } = true;
     /// <summary>Version 0.1 had only this instead of rules. Loading turns it into one.</summary>
     public bool AlertOnEarly { get; init; }
     public AlertRules Alerts { get; init; } = new();
