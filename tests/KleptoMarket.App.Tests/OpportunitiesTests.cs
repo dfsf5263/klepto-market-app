@@ -33,13 +33,9 @@ public sealed class OpportunitiesTests : IAsyncDisposable
     }
 
     [Fact]
-    public void Every_type_is_explained_until_it_is_hidden()
+    public void Every_type_is_explained()
     {
         foreach (var type in Enum.GetValues<DealType>()) Assert.Equal(Show.Type(type), DealTypeHelp.For(type).Name);
-        Assert.Equal(Enum.GetValues<DealType>().Length, DealTypeHelp.All.Count);
-        Assert.True(Screen.ShowTypeHelp);
-        Screen.ToggleTypeHelpCommand.Execute(null);
-        Assert.Equal((false, "What do these mean?"), (Screen.ShowTypeHelp, Screen.TypeHelpText));
     }
 
     [Fact]

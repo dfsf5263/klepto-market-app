@@ -110,18 +110,6 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
     partial void OnMinProfitChanged(string value) { if (_ready && Show.Amount(value) is { } n) _main.Settings = _main.Settings with { MinProfitGold = n }; }
     partial void OnMinReturnChanged(string value) { if (_ready && Show.Amount(value) is { } n) _main.Settings = _main.Settings with { MinReturn = n }; }
 
-    /// <summary>The explanations stay open until they are closed once.</summary>
-    public bool ShowTypeHelp => _main.Settings.ShowTypeHelp;
-    public string TypeHelpText => ShowTypeHelp ? "Hide explanations" : "What do these mean?";
-
-    [RelayCommand]
-    private void ToggleTypeHelp()
-    {
-        _main.Settings = _main.Settings with { ShowTypeHelp = !ShowTypeHelp };
-        OnPropertyChanged(nameof(ShowTypeHelp));
-        OnPropertyChanged(nameof(TypeHelpText));
-    }
-
     [RelayCommand]
     private void Only(DealType? type)
     {

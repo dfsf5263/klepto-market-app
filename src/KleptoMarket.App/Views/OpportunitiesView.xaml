@@ -12,7 +12,6 @@
         <RadioButton Content="Blackwater to Alliance (B2A)" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.BlackwaterToAlliance}" ToolTip="{x:Static m:DealTypeHelp.BlackwaterToAlliance}"/>
         <RadioButton Content="Vendor" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.Vendor}" ToolTip="{x:Static m:DealTypeHelp.Vendor}"/>
         <RadioButton Content="Weekly" Command="{Binding OnlyCommand}" CommandParameter="{x:Static c:DealType.Weekly}" ToolTip="{x:Static m:DealTypeHelp.Weekly}"/>
-        <Button Content="{Binding TypeHelpText}" Command="{Binding ToggleTypeHelpCommand}" Padding="10,5" Margin="4,0,0,0"/>
       </WrapPanel>
       <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
         <TextBlock Style="{StaticResource Label}" Text="Find" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBox Width="130" Padding="6,4" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/>
@@ -25,17 +24,6 @@
       <CheckBox Content="Show early and uncertain deals" IsChecked="{Binding ShowEarly}" VerticalAlignment="Center" Margin="0,0,14,8" ToolTip="Deals the Collector has too little history to be sure of"/>
       <TextBlock Style="{StaticResource Label}" Text="{Binding Summary}" VerticalAlignment="Center" Margin="0,0,0,8"/>
     </WrapPanel>
-    <Border DockPanel.Dock="Top" Padding="16,12,4,2">
-      <Border.Style><Style TargetType="Border" BasedOn="{StaticResource Card}"><Style.Triggers><DataTrigger Binding="{Binding ShowTypeHelp}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style>
-      <ItemsControl ItemsSource="{x:Static m:DealTypeHelp.All}">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-        <ItemsControl.ItemTemplate><DataTemplate><StackPanel Margin="0,0,16,10">
-          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,0,2"/>
-          <TextBlock Text="{Binding What}" TextWrapping="Wrap"/>
-          <TextBlock Style="{StaticResource Label}" Text="{Binding Remember}" TextWrapping="Wrap" Margin="0,2,0,0"/>
-        </StackPanel></DataTemplate></ItemsControl.ItemTemplate>
-      </ItemsControl>
-    </Border>
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="310"/></Grid.ColumnDefinitions>
       <DataGrid ItemsSource="{Binding Lines}" SelectedItem="{Binding Selected}" SelectionChanged="DealChosen" Margin="0,0,12,12">
@@ -78,8 +66,7 @@
           <Border.Style><Style TargetType="Border" BasedOn="{StaticResource Card}"><Style.Triggers><DataTrigger Binding="{Binding}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style>
           <StackPanel>
             <DockPanel Margin="0,0,0,2"><Button DockPanel.Dock="Right" Style="{StaticResource Star}" FontSize="18" VerticalAlignment="Top"/><TextBlock Style="{StaticResource ItemName}" FontSize="15" FontWeight="SemiBold" Text="{Binding Name}" TextWrapping="Wrap"/></DockPanel>
-            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,12"><Run Text="{Binding Type, Mode=OneWay}"/>, <Run Text="{Binding Deal.Confidence, Mode=OneWay}"/> confidence</TextBlock>
-            <TextBlock Text="{Binding TypeHelp.What}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            <TextBlock Style="{StaticResource Label}" Margin="0,0,0,12" ToolTip="{Binding TypeHelp}"><Run Text="{Binding Type, Mode=OneWay}"/>, <Run Text="{Binding Deal.Confidence, Mode=OneWay}"/> confidence</TextBlock>
             <ItemsControl ItemsSource="{Binding Facts}" ItemTemplate="{StaticResource FactRow}"/>
             <WrapPanel Margin="0,6,0,4"><Button Content="Prices and sales" Command="{Binding Main.OpenItemCommand}" CommandParameter="{Binding}" Margin="0,0,8,4" Padding="10,7" ToolTip="Shows this item on the Items screen"/><Button Content="Open on Wowhead" Command="{Binding OpenWowheadCommand}" Margin="0,0,0,4" Padding="10,7" ToolTip="Opens the item's page in your browser"/></WrapPanel>
             <TextBlock Text="Why" FontWeight="SemiBold" Margin="0,8,0,4"/>
