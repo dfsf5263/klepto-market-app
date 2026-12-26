@@ -22,8 +22,13 @@ public sealed partial class FavoriteLine(MainViewModel main, Favorite favorite) 
     /// <summary>Against the data before this.</summary>
     public bool IsUp => _price is { MarketValueBefore: { } before } p && p.MarketValue > before;
     public bool IsDown => _price is { MarketValueBefore: { } before } p && p.MarketValue < before;
-    public string Tip => $"{Name}, {HouseName}\n" + (_price is not { } p ? "None listed right now"
-        : $"Market price {Show.Money(p.MarketValue)}" + (p.MarketValueBefore is { } last ? $"\nBefore this update {Show.Money(last)}" : "") + (p.MarketValueDayAgo is { } before ? $"\nA day ago {Show.Money(before)}" : "") + $"\nCheapest {Show.Money(p.Lowest)}, {Show.Number(p.Units)} listed");
+    // For the card that appears over the ticker. What isn't known is empty, and then its line is left out.
+    public bool IsListed => _price is not null;
+    public string Before => _price?.MarketValueBefore is { } c ? Show.Money(c) : "";
+    public string DayAgo => _price?.MarketValueDayAgo is { } c ? Show.Money(c) : "";
+    public string Listed => _price is { } p ? Show.Number(p.Units) : "";
+    public string NotListed => _known ? "None listed right now" : "Waiting for prices";
+    public bool HasTarget => Favorite.AtOrBelow is not null || Favorite.AtOrAbove is not null;
 
     /// <summary>The cheapest one has reached a price you asked to be told about.</summary>
     public bool IsReached => _price is { } p && (p.Lowest <= Favorite.AtOrBelow || p.Lowest >= Favorite.AtOrAbove);

@@ -1,0 +1,44 @@
+<UserControl x:Class="KleptoMarket.App.Views.PriceCard" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:KleptoMarket.App.Views" Width="254" TextOptions.TextFormattingMode="Ideal">
+  <!-- What an item's price is doing. The website has the same card. -->
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="Visible"/>
+    <Style x:Key="Row" TargetType="DockPanel"><Setter Property="Margin" Value="0,0,0,6"/></Style>
+    <Style x:Key="Value" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Text}"/><Setter Property="FontWeight" Value="Medium"/><Setter Property="DockPanel.Dock" Value="Right"/></Style>
+    <Style x:Key="Rule" TargetType="Border"><Setter Property="BorderBrush" Value="#434956"/><Setter Property="BorderThickness" Value="0,1,0,0"/><Setter Property="Margin" Value="0,12,0,0"/><Setter Property="Padding" Value="0,12,0,0"/></Style>
+  </UserControl.Resources>
+  <StackPanel>
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Right" Style="{StaticResource Label}" Text="{Binding HouseName}" VerticalAlignment="Bottom" Margin="16,0,0,1"/>
+      <TextBlock Style="{StaticResource ItemName}" Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
+    </DockPanel>
+    <TextBlock Text="{Binding NotListed}" Margin="0,8,0,0"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Text}"/><Style.Triggers><DataTrigger Binding="{Binding IsListed}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+    <StackPanel Visibility="{Binding IsListed, Converter={StaticResource Visible}}">
+      <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+        <TextBlock Foreground="{StaticResource Text}" FontSize="24" FontWeight="SemiBold" v:Coins.Of="{Binding Market}"/>
+        <TextBlock FontSize="16" Margin="8,0,0,0" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+          <DataTrigger Binding="{Binding IsUp}" Value="True"><Setter Property="Text" Value="&#x25B2;"/><Setter Property="Foreground" Value="{StaticResource Up}"/></DataTrigger>
+          <DataTrigger Binding="{Binding IsDown}" Value="True"><Setter Property="Text" Value="&#x25BC;"/><Setter Property="Foreground" Value="{StaticResource Down}"/></DataTrigger>
+        </Style.Triggers></Style></TextBlock.Style></TextBlock>
+      </StackPanel>
+      <TextBlock Style="{StaticResource Label}" Text="Market price"/>
+      <Border Style="{StaticResource Rule}"><StackPanel Margin="0,0,0,-6">
+        <DockPanel><DockPanel.Style><Style TargetType="DockPanel" BasedOn="{StaticResource Row}"><Style.Triggers><DataTrigger Binding="{Binding Before}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></DockPanel.Style>
+          <TextBlock Style="{StaticResource Value}" v:Coins.Of="{Binding Before}"/><TextBlock Style="{StaticResource Label}" Text="Before this update"/></DockPanel>
+        <DockPanel><DockPanel.Style><Style TargetType="DockPanel" BasedOn="{StaticResource Row}"><Style.Triggers><DataTrigger Binding="{Binding DayAgo}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></DockPanel.Style>
+          <TextBlock Style="{StaticResource Value}" v:Coins.Of="{Binding DayAgo}"/><TextBlock Style="{StaticResource Label}" Text="A day ago"/></DockPanel>
+        <DockPanel Style="{StaticResource Row}"><TextBlock Style="{StaticResource Value}" v:Coins.Of="{Binding Cheapest}"/><TextBlock Style="{StaticResource Label}" Text="Cheapest"/></DockPanel>
+        <DockPanel Style="{StaticResource Row}"><TextBlock Style="{StaticResource Value}" Text="{Binding Listed}"/><TextBlock Style="{StaticResource Label}" Text="Listed"/></DockPanel>
+      </StackPanel></Border>
+    </StackPanel>
+    <StackPanel Visibility="{Binding HasTarget, Converter={StaticResource Visible}}">
+      <Border Style="{StaticResource Rule}"><StackPanel Margin="0,0,0,-6">
+        <DockPanel><DockPanel.Style><Style TargetType="DockPanel" BasedOn="{StaticResource Row}"><Style.Triggers><DataTrigger Binding="{Binding AtOrBelow}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></DockPanel.Style>
+          <TextBlock Style="{StaticResource Value}" v:Coins.Of="{Binding AtOrBelow, Mode=OneWay}"/><TextBlock Style="{StaticResource Label}" Text="Target: drops to"/></DockPanel>
+        <DockPanel><DockPanel.Style><Style TargetType="DockPanel" BasedOn="{StaticResource Row}"><Style.Triggers><DataTrigger Binding="{Binding AtOrAbove}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></DockPanel.Style>
+          <TextBlock Style="{StaticResource Value}" v:Coins.Of="{Binding AtOrAbove, Mode=OneWay}"/><TextBlock Style="{StaticResource Label}" Text="Target: rises to"/></DockPanel>
+      </StackPanel></Border>
+      <Border Background="#26F2C14E" CornerRadius="4" Padding="0,4" Margin="0,12,0,0" Visibility="{Binding IsReached, Converter={StaticResource Visible}}"><TextBlock Text="At your price now" Foreground="{StaticResource Gold}" FontWeight="SemiBold" HorizontalAlignment="Center"/></Border>
+    </StackPanel>
+  </StackPanel>
+</UserControl>

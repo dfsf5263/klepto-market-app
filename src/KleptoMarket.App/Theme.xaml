@@ -59,6 +59,13 @@
       </Border>
     </ControlTemplate></Setter.Value></Setter>
   </Style>
+  <!-- For a flyover that brings its own text styles. -->
+  <Style x:Key="CardTip" TargetType="ToolTip">
+    <Setter Property="HasDropShadow" Value="False"/><Setter Property="FontSize" Value="14"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToolTip">
+      <Border Background="{StaticResource Raised}" BorderBrush="{StaticResource Grey}" BorderThickness="1" CornerRadius="8" Padding="16,14"><ContentPresenter/></Border>
+    </ControlTemplate></Setter.Value></Setter>
+  </Style>
   <!-- The flyover for a type of deal. -->
   <DataTemplate DataType="{x:Type m:DealTypeHelp}"><StackPanel Width="300" Margin="4,3">
     <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Gold}" Margin="0,0,0,8"/>

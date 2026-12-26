@@ -53,6 +53,27 @@ public sealed class FavoritesTests : IAsyncDisposable
         Assert.Equal("Nothing listed with that name.", picker.Summary);
     }
 
+    [Theory]
+    [InlineData("1,234g 5s 7c", "1,234|g| 5|s| 7|c")]
+    [InlineData("None listed", "None listed")]
+    [InlineData("", "")]
+    public void Coins_are_told_apart(string money, string parts) => Assert.Equal(parts, string.Join('|', Coins.Split(money)));
+
+    [Fact]
+    public async Task The_ticker_card_says_what_the_price_is_doing()
+    {
+        var picker = await PickerAsync(Flask);
+        _main.Favorites.ToggleCommand.Execute(picker.Lines[0]);
+        var line = Assert.Single(_main.Favorites.Lines);
+        Assert.Equal((true, "91s", "92s", "90s", "90s", "400"), (line.IsListed, line.Market, line.Before, line.DayAgo, line.Cheapest, line.Listed));
+        Assert.True(line.IsDown);
+        Assert.False(line.HasTarget);
+        line.AtOrAbove = "2g";
+        Assert.Equal((true, "2g", ""), (line.HasTarget, line.AtOrAbove, line.AtOrBelow));
+        await PricesAsync();
+        Assert.Equal((false, "None listed right now", ""), (line.IsListed, line.NotListed, line.Listed));
+    }
+
     [Fact]
     public async Task A_favorite_takes_a_better_name_and_keeps_it()
     {

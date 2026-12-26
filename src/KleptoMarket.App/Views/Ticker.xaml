@@ -1,9 +1,11 @@
 <UserControl x:Class="KleptoMarket.App.Views.Ticker" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Height="30" TextOptions.TextFormattingMode="Ideal">
+             xmlns:v="clr-namespace:KleptoMarket.App.Views" Height="30" TextOptions.TextFormattingMode="Ideal">
   <UserControl.Resources>
     <DataTemplate x:Key="Item">
       <StackPanel Orientation="Horizontal">
-      <Button Style="{StaticResource NavButton}" Padding="0" Margin="0" Command="{Binding Main.OpenItemCommand}" CommandParameter="{Binding}" ToolTip="{Binding Tip}" Focusable="False">
+      <Button Style="{StaticResource NavButton}" Padding="0" Margin="0" Command="{Binding Main.OpenItemCommand}" CommandParameter="{Binding}" Focusable="False"
+              ToolTipService.InitialShowDelay="120" ToolTipService.BetweenShowDelay="0" ToolTipService.ShowDuration="60000" ToolTipService.Placement="Bottom" ToolTipService.VerticalOffset="6">
+        <Button.ToolTip><ToolTip Content="{Binding}" Style="{StaticResource CardTip}"><ToolTip.ContentTemplate><DataTemplate><v:PriceCard/></DataTemplate></ToolTip.ContentTemplate></ToolTip></Button.ToolTip>
         <Border CornerRadius="4" Padding="7,1" Margin="0,-2"><Border.Style><Style TargetType="Border"><Style.Triggers>
           <DataTrigger Binding="{Binding IsReached}" Value="True"><Setter Property="Background" Value="#40F2C14E"/><Setter Property="BorderBrush" Value="{StaticResource Gold}"/><Setter Property="BorderThickness" Value="1"/></DataTrigger>
         </Style.Triggers></Style></Border.Style>
