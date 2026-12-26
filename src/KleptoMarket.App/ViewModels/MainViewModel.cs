@@ -56,7 +56,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     }
 
     /// <summary><paramref name="onScreen"/> runs work on the window's own thread.</summary>
-    public MainViewModel(SettingsStore store, CollectorConnection connection, TimeProvider time, Action<Action> onScreen, IAppUpdates? updates = null, IAddonReleases? addon = null, Func<string?>? findGame = null)
+    public MainViewModel(SettingsStore store, CollectorConnection connection, TimeProvider time, Action<Action> onScreen, IAppUpdates? updates = null, IAddonReleases? addon = null, Func<string?>? findGame = null, Func<string?>? runningGame = null)
     {
         (_store, _connection, _time) = (store, connection, time);
         Settings = store.Load();
@@ -67,7 +67,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         FavoritesScreen = new FavoritesScreenViewModel(this);
         Opportunities = new OpportunitiesViewModel(this);
         Trades = new TradesViewModel(this, time);
-        Addon = new AddonViewModel(this, addon, findGame, time);
+        Addon = new AddonViewModel(this, addon, findGame, runningGame, time);
         connection.Names = new GameNames(() => Addon.Game);
         SettingsScreen = new SettingsViewModel(this);
         connection.Changed += _ => onScreen(Refresh);

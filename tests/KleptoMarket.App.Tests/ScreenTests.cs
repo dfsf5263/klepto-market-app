@@ -104,12 +104,22 @@ public sealed class ScreenTests
         Assert.True(game.JustLaunched());
     }
 
-    [Theory]
-    [InlineData(false, false, null)]
-    [InlineData(true, false, "--background")]
-    [InlineData(false, true, "--waiting")]
-    [InlineData(true, true, "--background")]
-    public void Windows_starts_the_app_the_right_way(bool signIn, bool withGame, string? expected) => Assert.Equal(expected, SignInStart.Option(signIn, withGame));
+    [Fact]
+    public void Startup_choices_follow_each_other()
+    {
+        var off = StartChoices.From(null, false);
+        Assert.Null(off.Option);
+        var game = off.SetWithGame(true);
+        Assert.Equal((new StartChoices(true, true, true), "--waiting"), (game, game.Option)); // waits quietly for the game
+        Assert.Equal((false, false, null), (game.SetWithWindows(false).WithWindows, game.SetWithWindows(false).WithGame, game.SetWithWindows(false).Option));
+        Assert.Equal((true, false), (game.SetWithGame(false).WithWindows, game.SetWithGame(false).WithGame));
+
+        var window = off.SetWithWindows(true);
+        Assert.Equal((false, "--background"), (window.WithGame, window.Option));
+        Assert.Equal("--background", window.SetWithGame(true).Option); // someone who wants the window at sign-in keeps it
+        Assert.Equal(game, StartChoices.From("--waiting", true)); // as 0.7.0 saved it
+        Assert.Equal(new StartChoices(true, false, true), StartChoices.From("--background", true));
+    }
 
     [Fact]
     public async Task Gold_stays_until_it_is_dismissed()

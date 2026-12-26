@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Text;
@@ -14,7 +13,7 @@ public sealed record AddonNote(string Version, DateTimeOffset SavedAt, DateTimeO
 /// </summary>
 public sealed class AddonFolder(string game)
 {
-    private const string Addon = "KleptoMarket", Data = "KleptoMarket_Data", DataFile = "Data.lua", Forever = "_forever_";
+    private const string Addon = "KleptoMarket", Data = "KleptoMarket_Data", DataFile = "Data.lua";
     private const string DataToc = "## Interface: 16001\n## Title: KleptoMarket Data\n## Notes: The newest deals and prices. The KleptoMarket app rewrites this after every update.\n## Author: dfsf5263\n\nData.lua\n";
     private const long MostUnpacked = 20_000_000;
     private string AddOns => Path.Combine(game, "Interface", "AddOns");
@@ -22,30 +21,8 @@ public sealed class AddonFolder(string game)
 
     public string Game => game;
 
-    /// <summary>Accepts the Forever folder itself or the World of Warcraft folder around it. Null when neither is there.</summary>
-    public static AddonFolder? At(string? folder)
-    {
-        folder = folder?.Trim().Trim('"');
-        if (string.IsNullOrEmpty(folder) || !Path.IsPathFullyQualified(folder)) return null;
-        return new[] { folder, Path.Combine(folder, Forever) }.FirstOrDefault(f => File.Exists(Path.Combine(f, "Wow.exe")) && Path.GetFileName(Path.TrimEndingDirectorySeparator(f)).Equals(Forever, StringComparison.OrdinalIgnoreCase)) is { } game
-            ? new AddonFolder(Path.TrimEndingDirectorySeparator(game)) : null;
-    }
-
-    /// <summary>Looks where the game usually is, and at the game itself if it is running.</summary>
-    public static string? Find()
-    {
-        var usual = DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady).SelectMany(d => new[] { @"Program Files (x86)", "Program Files", "Games", "" }.Select(f => Path.Combine(d.Name, f, "World of Warcraft")));
-        return usual.Select(At).FirstOrDefault(f => f is not null)?.Game ?? Running();
-    }
-
-    private static string? Running()
-    {
-        foreach (var process in Process.GetProcessesByName("Wow"))
-            using (process)
-                try { if (At(Path.GetDirectoryName(process.MainModule?.FileName)) is { } found) return found.Game; }
-                catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { } // it closed, or Windows won't say
-        return null;
-    }
+    /// <summary>The addon's place in the WoW Forever that is at or around this folder. Null when there is none.</summary>
+    public static AddonFolder? At(string? folder) => GameFinder.Check(folder).Game is { } game ? new AddonFolder(game) : null;
 
     /// <summary>The version in the game's folder, or null when the addon isn't there.</summary>
     public string? InstalledVersion()

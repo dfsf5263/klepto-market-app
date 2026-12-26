@@ -38,7 +38,7 @@ public partial class App : Application
 
         var connection = new CollectorConnection(TimeProvider.System);
         _main = new MainViewModel(new SettingsStore(SettingsStore.DefaultFolder), connection, TimeProvider.System, work => Dispatcher.BeginInvoke(work), new AppUpdates(), new AddonReleases(),
-            SettingsStore.IsTrial ? null : AddonFolder.Find); // a trial copy leaves the real game alone unless given its folder
+            SettingsStore.IsTrial ? null : GameFinder.Find, SettingsStore.IsTrial ? null : GameFinder.Running); // a trial copy leaves the real game alone unless given its folder
         var window = new MainWindow(_main);
         _tray = new TrayIcon(window.BringForward, () => Quit(window));
         _main.Updates.CloseRequested += () => Quit(window);

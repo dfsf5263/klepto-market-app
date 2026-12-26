@@ -11,6 +11,7 @@ public sealed partial class SettingsViewModel : ObservableObject
 {
     private readonly MainViewModel _main;
     private readonly bool _ready;
+    private StartChoices _start;
 
     [ObservableProperty] public partial string Server { get; set; }
     [ObservableProperty] public partial string Token { get; set; } = "";
@@ -18,8 +19,6 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial string TestResult { get; private set; } = "";
     [ObservableProperty] public partial bool Animate { get; set; }
     [ObservableProperty] public partial bool AlwaysOnTop { get; set; }
-    [ObservableProperty] public partial bool StartAtSignIn { get; set; }
-    [ObservableProperty] public partial bool OpenWithGame { get; set; }
     [ObservableProperty] public partial bool ShowTicker { get; set; }
     [ObservableProperty] public partial bool ShowWowhead { get; set; }
 
@@ -31,7 +30,7 @@ public sealed partial class SettingsViewModel : ObservableObject
         var s = main.Settings;
         (Server, Animate, AlwaysOnTop, HasSavedToken) = (s.Server ?? "", s.Animate, s.AlwaysOnTop, SettingsStore.Unprotect(s.ProtectedToken) is not null);
         (ShowTicker, ShowWowhead) = (s.ShowTicker, s.ShowWowhead);
-        (StartAtSignIn, OpenWithGame) = (SignInStart.OpensWindow, s.OpenWithGame);
+        _start = StartChoices.From(SignInStart.Option, s.OpenWithGame);
         _ready = true;
     }
 
@@ -45,12 +44,19 @@ public sealed partial class SettingsViewModel : ObservableObject
         _main.Items.ChooseCard();
     }
     partial void OnShowTickerChanged(bool value) { if (_ready) _main.Settings = _main.Settings with { ShowTicker = value }; }
-    partial void OnStartAtSignInChanged(bool value) { if (_ready) SignInStart.Set(value, OpenWithGame); }
-    partial void OnOpenWithGameChanged(bool value)
+
+    public bool StartWithWindows { get => _start.WithWindows; set => Choose(_start.SetWithWindows(value)); }
+    public bool StartInTray { get => _start.InTray; set => Choose(_start with { InTray = value }); }
+    public bool OpenWithGame { get => _start.WithGame; set => Choose(_start.SetWithGame(value)); }
+
+    private void Choose(StartChoices start)
     {
-        if (!_ready) return;
-        _main.Settings = _main.Settings with { OpenWithGame = value };
-        SignInStart.Set(StartAtSignIn, value);
+        _start = start;
+        SignInStart.Option = start.Option;
+        _main.Settings = _main.Settings with { OpenWithGame = start.WithGame };
+        OnPropertyChanged(nameof(StartWithWindows));
+        OnPropertyChanged(nameof(StartInTray));
+        OnPropertyChanged(nameof(OpenWithGame));
     }
 
     private string? TokenToUse => Token.Trim() is { Length: > 0 } typed ? typed : SettingsStore.Unprotect(_main.Settings.ProtectedToken);

@@ -133,12 +133,8 @@ public sealed class AddonTests : IAsyncDisposable
     {
         Assert.Equal(_game, AddonFolder.At(_game + "\\")!.Game);
         Assert.Equal(_game, AddonFolder.At($"\"{Path.GetDirectoryName(_game)}\"")!.Game);
-        Assert.Null(AddonFolder.At(_root));
         Assert.Null(AddonFolder.At("_forever_"));
         Assert.Null(AddonFolder.At(""));
-        Main.Addon.Folder = "C:\\nowhere";
-        Assert.False(Main.Addon.InstallCommand.CanExecute(null));
-        Assert.Contains("Enter the folder", Main.Addon.Status);
     }
 
     [Fact]

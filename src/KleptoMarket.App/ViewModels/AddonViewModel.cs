@@ -20,11 +20,15 @@ public sealed partial class AddonViewModel : ObservableObject
     private object? _written;
     private IReadOnlyList<Favorite> _writtenFavorites = [];
     private object? _writtenReceived;
+    private readonly Func<string?>? _running;
     private bool _writing;
     private DateTimeOffset _lookAt, _writeAt, _checkAt;
 
-    /// <summary>The World of Warcraft or _forever_ folder.</summary>
-    [ObservableProperty] public partial string Folder { get; set; }
+    /// <summary>The Forever folder in use, or the last one that was, when it is gone.</summary>
+    [ObservableProperty] public partial string Folder { get; private set; } = "";
+    [ObservableProperty] public partial bool IsFound { get; private set; }
+    /// <summary>What is wrong with the folder, or with the one just chosen. Empty when nothing is.</summary>
+    [ObservableProperty] public partial string FolderProblem { get; private set; } = "";
     [ObservableProperty] public partial bool IsInstalled { get; private set; }
     [ObservableProperty] public partial string Status { get; private set; } = "";
     [ObservableProperty] public partial string Sent { get; private set; } = "";
@@ -49,33 +53,52 @@ public sealed partial class AddonViewModel : ObservableObject
     public string InstallText => IsInstalled ? "Look for an addon update" : "Install the addon";
     partial void OnIsInstalledChanged(bool value) => OnPropertyChanged(nameof(InstallText));
 
-    /// <summary><paramref name="find"/> looks for the game when no folder was saved.</summary>
-    public AddonViewModel(MainViewModel main, IAddonReleases? releases, Func<string?>? find, TimeProvider time)
+    /// <summary><paramref name="find"/> looks for the game when no saved folder has it, and <paramref name="running"/> keeps looking for one that is started.</summary>
+    public AddonViewModel(MainViewModel main, IAddonReleases? releases, Func<string?>? find, Func<string?>? running, TimeProvider time)
     {
-        (_main, _releases, _time) = (main, releases, time);
-        Folder = main.Settings.GameFolder ?? find?.Invoke() ?? "";
-        UseFolder();
+        (_main, _releases, _running, _time) = (main, releases, running, time);
+        var saved = main.Settings.GameFolder;
+        UseFolder(AddonFolder.At(saved) ?? AddonFolder.At(find?.Invoke()), saved);
     }
 
-    partial void OnFolderChanged(string value)
+    /// <summary>Uses the folder someone picked, if WoW Forever is in or around it. Otherwise says why not and keeps the one before.</summary>
+    public void Choose(string folder)
     {
-        if (_time is null) return; // still starting up
-        UseFolder();
-        if (_folder is not null) _main.Settings = _main.Settings with { GameFolder = _folder.Game };
+        var (kind, game) = GameFinder.Check(folder);
+        if (game is not null)
+        {
+            Remember(game);
+            return;
+        }
+        FolderProblem = (kind == FolderKind.OtherWow ? "That is WoW, but not Forever. Choose the folder that has _forever_ in it." : "WoW Forever isn't in the folder you chose.")
+            + (IsFound ? " Still using the one above." : "");
     }
 
-    private void UseFolder()
+    private void Remember(string game)
     {
-        _folder = AddonFolder.At(Folder);
+        UseFolder(new AddonFolder(game), null);
+        _main.Settings = _main.Settings with { GameFolder = game };
+    }
+
+    private void UseFolder(AddonFolder? found, string? gone)
+    {
+        _folder = found;
+        (Folder, IsFound) = (found?.Game ?? gone ?? "", found is not null);
+        FolderProblem = IsFound ? "" : "WoW Forever wasn't found. Browse to its folder, or start the game and the app will find it.";
         (_written, _writeAt, _lookAt) = (null, default, default);
         Look(_time.GetUtcNow());
         CanInstall = _folder is not null && _releases is not null;
-        Status = _folder is null ? "Enter the folder WoW Forever is in, such as C:\\Program Files (x86)\\World of Warcraft." : IsInstalled ? $"Version {_folder.InstalledVersion()} is installed." : "Not installed yet.";
+        Status = _folder is null ? "" : IsInstalled ? $"Version {_folder.InstalledVersion()} is installed." : "Not installed yet.";
     }
 
     private void Look(DateTimeOffset now)
     {
         _lookAt = now + LookEvery;
+        if (_folder is null && _running?.Invoke() is { } started)
+        {
+            Remember(started);
+            return;
+        }
         IsInstalled = _folder?.InstalledVersion() is not null;
         if (_folder?.HasData != true) _written = null; // removed, so write it again
         if (!IsInstalled) (Sent, Heard) = ("", "");
