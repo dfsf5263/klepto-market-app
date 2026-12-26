@@ -7,7 +7,7 @@ using KleptoMarket.App.Collector;
 namespace KleptoMarket.App.ViewModels;
 
 /// <summary>
-/// One line in the list. The ones a gold banner is about are gold until it is clicked. Other new ones have a gold edge until the
+/// One line in the list. The ones a gold banner is about are gold until the first results after it is clicked. Other new ones have a gold edge until the
 /// next results, and changed ones flash blue.
 /// </summary>
 public sealed partial class DealLine(MainViewModel main, int rank, FoundDeal found, string house) : MarketItem(main, found.BuyAtHouse, found.Deal.Item, found.Name, found.Quality)
@@ -149,7 +149,7 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
             return new DealLine(_main, i + 1, d, _houses.GetValueOrDefault(d.BuyAtHouse, $"House {d.BuyAtHouse}"))
             {
                 IsNew = isNew,
-                IsAlert = old?.IsAlert == true || isNews,
+                IsAlert = isNews || (old?.IsAlert == true && _main.DealAlert is not null),
                 IsChanged = old is not null && (old.Deal.Profit, old.Deal.Units, old.Deal.LowestPrice) != (d.Deal.Profit, d.Deal.Units, d.Deal.LowestPrice),
             };
         })];
@@ -160,12 +160,6 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
     }
 
     private bool Wanted(FoundDeal found) => _main.Settings.Alerts.Wants(found.Deal, _main.Favorites.HasAnywhere(found.Deal.Item));
-
-    /// <summary>The banner was clicked, so its deals no longer need to stand out.</summary>
-    public void Seen()
-    {
-        foreach (var line in _all) line.IsAlert = false;
-    }
 
     public void Clear()
     {

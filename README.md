@@ -13,7 +13,7 @@ It is made to sit on a second monitor and never sends Windows notifications. The
 - **Favorites** is for the items you want to watch. Star any item to add it, set the prices to be told about, and choose which deals turn the window gold.
 - **Monitor** shows whether the Collector is healthy.
 
-Favorites scroll across the top of the window with their market prices. The arrow shows whether that is higher or lower than a day ago. Favorites are kept on your PC.
+Favorites scroll across the top of the window with their market prices, green when the price went up with the newest data and red when it went down. Favorites are kept on your PC.
 
 Closing the window keeps the app in the tray, by the clock. To quit, right-click its icon there.
 

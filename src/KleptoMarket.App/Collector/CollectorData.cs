@@ -54,9 +54,9 @@ public sealed record Deal(DealType Type, ItemKey Item, int Units, long LowestPri
 public sealed record SellingOutlook(SalesEstimate Sales, TimeToSell TimeToSell, long? DepositIfUnsold, long? LikelyDeposits);
 public sealed record SalesEstimate(double Low, double High, double Expected, int Days, Confidence Confidence = Confidence.Low);
 
-/// <summary>One item, or one version of it, in one house. Prices are copper per unit. <c>Quality</c> is its rarity, such as "Uncommon", or null when not known.</summary>
+/// <summary>One item, or one version of it, in one house. Prices are copper per unit. <c>Quality</c> is its rarity, such as "Uncommon", or null when not known. <c>MarketValueBefore</c> is from the data before this.</summary>
 public sealed record ItemPrice(int ItemId, string Variant, string? Name, string? Quality, long Lowest, long MarketValue, long Median, long Units, int Auctions,
-    long? MarketValueDayAgo, SalesEstimate? SalesPerDay, SellThrough? SellThrough);
+    long? MarketValueBefore, long? MarketValueDayAgo, SalesEstimate? SalesPerDay, SellThrough? SellThrough);
 public sealed record SellThrough(double LowPercent, double HighPercent);
 public sealed record HistoryPoint(DateTimeOffset TakenAt, long Lowest, long MarketValue, long Median, long Units, int Auctions);
 

@@ -9,6 +9,7 @@
     "median": 9500,
     "units": 400,
     "auctions": 60,
+    "marketValueBefore": 9200,
     "marketValueDayAgo": 9000,
     "salesPerDay": {
       "low": 40,
@@ -34,6 +35,7 @@
     "median": 65000,
     "units": 3,
     "auctions": 3,
+    "marketValueBefore": null,
     "marketValueDayAgo": null,
     "salesPerDay": null,
     "sellThrough": null

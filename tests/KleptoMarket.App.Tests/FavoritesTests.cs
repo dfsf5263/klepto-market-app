@@ -59,7 +59,12 @@ public sealed class FavoritesTests : IAsyncDisposable
         _main.Favorites.ToggleCommand.Execute(picker.Lines[0]);
         Assert.True(picker.Lines[0].IsFavorite);
         var line = Assert.Single(_main.Favorites.Lines);
-        Assert.Equal(("Sample Flask", "91s", "90s", true, false, ""), (line.Name, line.Market, line.Cheapest, line.IsUp, line.IsDown, line.Elsewhere));
+        Assert.Equal(("Sample Flask", "91s", "90s", false, true, ""), (line.Name, line.Market, line.Cheapest, line.IsUp, line.IsDown, line.Elsewhere));
+
+        await PricesAsync(Flask with { MarketValueBefore = 9000 });
+        Assert.Equal((true, false), (line.IsUp, line.IsDown));
+        await PricesAsync(Flask with { MarketValueBefore = null });
+        Assert.Equal((false, false), (line.IsUp, line.IsDown));
 
         line.AtOrBelow = "50s";
         await using (var again = Open())
@@ -81,7 +86,7 @@ public sealed class FavoritesTests : IAsyncDisposable
         Assert.Null(_main.AlertText);
 
         await PricesAsync(Flask with { Lowest = 8000 });
-        Assert.Equal((Glow.Gold, "Sample Flask is at 80s"), (_main.Glow, _main.AlertText));
+        Assert.Equal((Glow.Gold, "Sample Flask reached your price: 80s"), (_main.Glow, _main.AlertText));
         _main.DismissAlertCommand.Execute(null);
         Assert.Equal((Screen.Favorites, null), (_main.Screen, _main.AlertText));
 
@@ -98,13 +103,35 @@ public sealed class FavoritesTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task Each_screen_keeps_its_own_part_of_the_banner()
+    {
+        var picker = await PickerAsync(Flask);
+        _main.Favorites.ToggleCommand.Execute(picker.Lines[0]);
+        _main.Favorites.Lines[0].AtOrBelow = "90s";
+        await PricesAsync(Flask);
+        _main.Alert("1 new deal");
+        Assert.Equal("1 new deal. Sample Flask reached your price: 90s", _main.AlertText);
+
+        _main.GoCommand.Execute(Screen.Monitor);
+        Assert.Equal(("1 new deal", "Sample Flask reached your price: 90s"), (_main.DealAlert, _main.PriceAlert));
+        _main.OpenAlertCommand.Execute(Screen.Favorites);
+        Assert.Equal((Screen.Favorites, "1 new deal", null, Glow.Gold), (_main.Screen, _main.DealAlert, _main.PriceAlert, _main.Glow));
+        _main.GoCommand.Execute(Screen.Opportunities);
+        Assert.Null(_main.AlertText);
+    }
+
+    [Fact]
     public async Task Losing_the_prices_does_not_repeat_an_alert()
     {
         var picker = await PickerAsync(Flask);
         _main.Favorites.ToggleCommand.Execute(picker.Lines[0]);
         _main.Favorites.Lines[0].AtOrAbove = "85s";
-        Assert.Null(_main.AlertText); // you just typed it, so you know
-        Assert.True(_main.Favorites.Lines[0].IsReached);
+        Assert.Null(_main.AlertText); // it waits for new data
+        Assert.StartsWith("Already there", _main.Favorites.Lines[0].Status);
+        await PricesAsync(Flask);
+        Assert.NotNull(_main.PriceAlert);
+        Assert.Equal("Reached your price", _main.Favorites.Lines[0].Status);
+        _main.DismissAlertCommand.Execute(null);
         _main.Prices.Clear();
         await PricesAsync(Flask);
         Assert.Null(_main.AlertText);

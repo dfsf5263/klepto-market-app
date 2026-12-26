@@ -19,11 +19,15 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private readonly CollectorConnection _connection;
     private readonly TimeProvider _time;
     private DateTimeOffset _previewUntil;
-    private string? _dealAlert;
 
     [ObservableProperty] public partial Headline Headline { get; private set; } = new(Mood.Quiet, false, "Starting", "");
     [ObservableProperty] public partial Glow Glow { get; private set; }
+    /// <summary>Everything the banner says, for the tray icon.</summary>
     [ObservableProperty] public partial string? AlertText { get; private set; }
+    /// <summary>What waits on the Opportunities screen, or null.</summary>
+    [ObservableProperty] public partial string? DealAlert { get; private set; }
+    /// <summary>What waits on the Favorites screen, or null.</summary>
+    [ObservableProperty] public partial string? PriceAlert { get; private set; }
     [ObservableProperty] public partial Screen Screen { get; set; }
     [ObservableProperty] public partial bool Animate { get; private set; }
 
@@ -67,6 +71,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     public Task ConnectAsync()
     {
+        DealAlert = null;
         Opportunities.Clear();
         Items.Clear();
         Prices.Clear();
@@ -114,14 +119,14 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     /// <summary>Turns the header gold until it is clicked.</summary>
     public void Alert(string text)
     {
-        _dealAlert = text;
+        DealAlert = text;
         ShowAlerts();
     }
 
     public void ShowAlerts()
     {
-        string?[] alerts = [_dealAlert, Favorites?.Alert];
-        AlertText = alerts.Any(a => a is not null) ? string.Join("  |  ", alerts.Where(a => a is not null)) : null;
+        PriceAlert = Favorites?.Alert;
+        AlertText = (DealAlert, PriceAlert) switch { ({ } deals, { } prices) => $"{deals}. {prices}", var (deals, prices) => deals ?? prices };
         if (SettingsScreen is not null) Refresh();
     }
 
@@ -131,20 +136,24 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Refresh();
     }
 
-    /// <summary>Clicking the gold banner shows the deals or favorites it is about.</summary>
+    /// <summary>Clicking the gold banner shows what it is about. With two things to say, the other one stays.</summary>
     [RelayCommand]
     private void DismissAlert()
     {
-        if (AlertText is null) return;
-        var screen = _dealAlert is not null ? Screen.Opportunities : Screen.Favorites;
-        _dealAlert = null;
-        Opportunities.Seen();
-        Favorites.Seen();
+        if (AlertText is not null) OpenAlert(DealAlert is not null ? Screen.Opportunities : Screen.Favorites);
+    }
+
+    [RelayCommand]
+    private void OpenAlert(Screen screen)
+    {
+        if (screen == Screen.Opportunities) DealAlert = null;
+        if (screen == Screen.Favorites) Favorites.Seen();
         ShowAlerts();
         Screen = screen;
     }
 
-    [RelayCommand] private void Go(Screen screen) => Screen = screen;
+    /// <summary>Choosing a tab counts as opening what waits there.</summary>
+    [RelayCommand] private void Go(Screen screen) => OpenAlert(screen);
 
     public ValueTask DisposeAsync() => _connection.DisposeAsync();
 }

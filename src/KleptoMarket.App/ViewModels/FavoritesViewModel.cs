@@ -10,7 +10,7 @@ namespace KleptoMarket.App.ViewModels;
 public sealed partial class FavoriteLine(MainViewModel main, Favorite favorite) : MarketItem(main, favorite.House, new ItemKey(favorite.ItemId, favorite.Variant), favorite.Name, favorite.Quality)
 {
     private ItemPrice? _price;
-    private bool _known;
+    private bool _known, _told;
 
     public Favorite Favorite { get; private set; } = favorite;
     public string HouseName => Main.Prices.HouseName(HouseId);
@@ -19,14 +19,16 @@ public sealed partial class FavoriteLine(MainViewModel main, Favorite favorite) 
     public string Elsewhere => Main.Prices.Houses is [{ } first, ..] && first.Id != HouseId ? HouseName : "";
     public string Market => _price is { } p ? Show.Money(p.MarketValue) : _known ? "None listed" : "-";
     public string Cheapest => _price is { } p ? Show.Money(p.Lowest) : "-";
-    public bool IsUp => _price is { MarketValueDayAgo: { } before } p && p.MarketValue > before;
-    public bool IsDown => _price is { MarketValueDayAgo: { } before } p && p.MarketValue < before;
+    /// <summary>Against the data before this.</summary>
+    public bool IsUp => _price is { MarketValueBefore: { } before } p && p.MarketValue > before;
+    public bool IsDown => _price is { MarketValueBefore: { } before } p && p.MarketValue < before;
     public string Tip => $"{Name}, {HouseName}\n" + (_price is not { } p ? "None listed right now"
-        : $"Market price {Show.Money(p.MarketValue)}" + (p.MarketValueDayAgo is { } before ? $", {Show.Money(before)} a day ago" : "") + $"\nCheapest {Show.Money(p.Lowest)}, {Show.Number(p.Units)} listed");
+        : $"Market price {Show.Money(p.MarketValue)}" + (p.MarketValueBefore is { } last ? $"\nBefore this update {Show.Money(last)}" : "") + (p.MarketValueDayAgo is { } before ? $"\nA day ago {Show.Money(before)}" : "") + $"\nCheapest {Show.Money(p.Lowest)}, {Show.Number(p.Units)} listed");
 
     /// <summary>The cheapest one has reached a price you asked to be told about.</summary>
     public bool IsReached => _price is { } p && (p.Lowest <= Favorite.AtOrBelow || p.Lowest >= Favorite.AtOrAbove);
     public bool IsUnseen { get; set; }
+    public string Status => !IsReached ? "" : _told ? "Reached your price" : "Already there. The banner turns gold with the next data if it still is.";
 
     public string AtOrBelow
     {
@@ -43,10 +45,10 @@ public sealed partial class FavoriteLine(MainViewModel main, Favorite favorite) 
     private void Ask(string text, Func<long?, Favorite> change)
     {
         var empty = string.IsNullOrWhiteSpace(text);
-        if (empty || Show.ParseMoney(text) is > 0)
+        if ((empty || Show.ParseMoney(text) is > 0) && change(empty ? null : Show.ParseMoney(text)) is var asked && asked != Favorite)
         {
-            Favorite = change(empty ? null : Show.ParseMoney(text));
-            IsUnseen = false; // you are looking at it now
+            Favorite = asked;
+            IsUnseen = _told = false; // the next data can turn the banner gold, even for a price it has reached already
             Main.Favorites.Save();
         }
         OnPropertyChanged("");
@@ -58,14 +60,14 @@ public sealed partial class FavoriteLine(MainViewModel main, Favorite favorite) 
         _known = Main.Prices.Has(HouseId);
         if (_known)
         {
-            var before = IsReached;
             _price = Main.Prices.Find(HouseId, Key);
             if (_price?.Quality is { } quality && quality != Quality)
             {
                 Quality = quality;
                 Favorite = Favorite with { Quality = quality }; // saved with the next change, so it is there before the prices are
             }
-            IsUnseen = IsReached && (IsUnseen || !before);
+            IsUnseen = IsReached && (IsUnseen || !_told);
+            _told = IsReached;
         }
         OnPropertyChanged("");
     }
@@ -129,7 +131,7 @@ public sealed partial class FavoritesViewModel : ObservableObject
     public string? Alert => Lines.Where(l => l.IsUnseen).ToList() switch
     {
         [] => null,
-        [var one] => $"{one.Name} is at {one.Cheapest}",
+        [var one] => $"{one.Name} reached your price: {one.Cheapest}",
         var many => $"{many.Count} favorites reached your price",
     };
 

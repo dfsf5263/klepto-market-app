@@ -111,9 +111,10 @@ public sealed class OpportunitiesTests : IAsyncDisposable
         _main.Screen = ViewModels.Screen.Monitor;
         _main.DismissAlertCommand.Execute(null);
         Assert.Equal(ViewModels.Screen.Opportunities, _main.Screen);
-        Assert.All(Screen.Lines, l => Assert.False(l.IsAlert));
+        Assert.True(Screen.Lines[0].IsAlert); // still marked, so you can see which one it was
 
         await ResultsAsync([.. Sample]);
+        Assert.All(Screen.Lines, l => Assert.False(l.IsAlert));
         Assert.Null(_main.AlertText); // nothing new this time
     }
 

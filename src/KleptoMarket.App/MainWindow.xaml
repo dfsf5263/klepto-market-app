@@ -9,9 +9,11 @@
         <StackPanel Orientation="Horizontal" Margin="14,0">
           <TextBlock Text="KleptoMarket" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{StaticResource Muted}" Margin="0,0,18,0"/>
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
-            <Button x:Name="OpportunitiesTab" Style="{StaticResource NavButton}" Padding="10,3" Content="Opportunities" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Opportunities}"/>
+            <Button x:Name="OpportunitiesTab" Style="{StaticResource NavButton}" Padding="10,3" AutomationProperties.Name="Opportunities" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Opportunities}">
+              <StackPanel Orientation="Horizontal"><TextBlock Text="Opportunities"/><Ellipse><Ellipse.Style><Style TargetType="Ellipse" BasedOn="{StaticResource Dot}"><Style.Triggers><DataTrigger Binding="{Binding DealAlert}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Ellipse.Style></Ellipse></StackPanel></Button>
             <Button x:Name="ItemsTab" Style="{StaticResource NavButton}" Padding="10,3" Content="Items" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Items}"/>
-            <Button x:Name="FavoritesTab" Style="{StaticResource NavButton}" Padding="10,3" Content="Favorites" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Favorites}"/>
+            <Button x:Name="FavoritesTab" Style="{StaticResource NavButton}" Padding="10,3" AutomationProperties.Name="Favorites" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Favorites}">
+              <StackPanel Orientation="Horizontal"><TextBlock Text="Favorites"/><Ellipse><Ellipse.Style><Style TargetType="Ellipse" BasedOn="{StaticResource Dot}"><Style.Triggers><DataTrigger Binding="{Binding PriceAlert}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Ellipse.Style></Ellipse></StackPanel></Button>
             <Button x:Name="MonitorTab" Style="{StaticResource NavButton}" Padding="10,3" Content="Monitor" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Monitor}"/>
             <Button x:Name="SettingsTab" Style="{StaticResource NavButton}" Padding="10,3" Content="Settings" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Settings}"/>
           </StackPanel>
@@ -26,13 +28,6 @@
         </StackPanel>
       </Grid>
 
-      <v:Ticker DockPanel.Dock="Top" DataContext="{Binding Favorites}">
-        <v:Ticker.Style><Style TargetType="v:Ticker"><Style.Triggers>
-          <DataTrigger Binding="{Binding IsEmpty}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-          <DataTrigger Binding="{Binding DataContext.Settings.ShowTicker, RelativeSource={RelativeSource AncestorType=Window}}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-        </Style.Triggers></Style></v:Ticker.Style>
-      </v:Ticker>
-
       <Border x:Name="Header" DockPanel.Dock="Top" Background="{StaticResource Surface}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,1" MouseLeftButtonUp="HeaderClicked">
         <Grid ClipToBounds="True">
           <Border x:Name="GreyWash" Background="{StaticResource Grey}" Opacity="0"/>
@@ -45,12 +40,30 @@
           </Rectangle></Canvas>
           <Border x:Name="Edge" Width="5" HorizontalAlignment="Left" Background="Transparent"/>
           <StackPanel Margin="22,14" VerticalAlignment="Center">
-            <TextBlock x:Name="AlertLine" FontSize="20" FontWeight="SemiBold" Text="{Binding AlertText}" TextTrimming="CharacterEllipsis"/>
+            <WrapPanel x:Name="AlertLine">
+              <Button Command="{Binding OpenAlertCommand}" CommandParameter="{x:Static vm:Screen.Opportunities}" Margin="0,0,28,0" Padding="0">
+                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource NavButton}"><Style.Triggers><DataTrigger Binding="{Binding DealAlert}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style>
+                <StackPanel Orientation="Horizontal"><TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding DealAlert}"/>
+                  <Border Background="{StaticResource Gold}" CornerRadius="4" Padding="8,2" Margin="12,2,0,0" VerticalAlignment="Center"><TextBlock Foreground="{StaticResource Back}" FontWeight="SemiBold" Text="Open Opportunities"/></Border></StackPanel>
+              </Button>
+              <Button Command="{Binding OpenAlertCommand}" CommandParameter="{x:Static vm:Screen.Favorites}" Margin="0,0,28,0" Padding="0">
+                <Button.Style><Style TargetType="Button" BasedOn="{StaticResource NavButton}"><Style.Triggers><DataTrigger Binding="{Binding PriceAlert}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style>
+                <StackPanel Orientation="Horizontal"><TextBlock FontSize="20" FontWeight="SemiBold" Text="{Binding PriceAlert}"/>
+                  <Border Background="{StaticResource Gold}" CornerRadius="4" Padding="8,2" Margin="12,2,0,0" VerticalAlignment="Center"><TextBlock Foreground="{StaticResource Back}" FontWeight="SemiBold" Text="Open Favorites"/></Border></StackPanel>
+              </Button>
+            </WrapPanel>
             <TextBlock x:Name="TitleLine" FontSize="20" FontWeight="SemiBold" Text="{Binding Headline.Title}" TextTrimming="CharacterEllipsis"/>
             <TextBlock Style="{StaticResource Label}" Margin="0,3,0,0" Text="{Binding Headline.Detail}" TextWrapping="Wrap" MinHeight="18"/>
           </StackPanel>
         </Grid>
       </Border>
+
+      <v:Ticker DockPanel.Dock="Top" DataContext="{Binding Favorites}">
+        <v:Ticker.Style><Style TargetType="v:Ticker"><Style.Triggers>
+          <DataTrigger Binding="{Binding IsEmpty}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+          <DataTrigger Binding="{Binding DataContext.Settings.ShowTicker, RelativeSource={RelativeSource AncestorType=Window}}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+        </Style.Triggers></Style></v:Ticker.Style>
+      </v:Ticker>
 
       <Grid>
         <v:OpportunitiesView x:Name="OpportunitiesScreen" DataContext="{Binding Opportunities}"/>

@@ -10,28 +10,29 @@
           <TextBlock Style="{StaticResource Heading}" Text="Favorite items"/>
           <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="Click the star beside any item to add it. Favorites scroll across the top of the window." Visibility="{Binding Favorites.IsEmpty, Converter={StaticResource Visible}}"/>
           <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding Favorites.IsEmpty}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
-            <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,10" Text="To be told about a price, fill in a box, such as 4s 80c, 1g 20s or just 5 for gold. The top turns gold when the cheapest one gets there."/>
+            <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,10" Text="Give an item a target to be alerted. Each time new data arrives, the cheapest one is compared with it. When it has dropped or risen that far, the banner turns gold and the item is highlighted in the ticker. Type prices like 4s 80c, 1g 20s, or just 5 for gold."/>
             <Grid Margin="0,0,0,4"><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="92"/><ColumnDefinition Width="92"/><ColumnDefinition Width="86"/><ColumnDefinition Width="86"/></Grid.ColumnDefinitions>
               <TextBlock Grid.Column="1" Style="{StaticResource Label}" Text="Item"/><TextBlock Grid.Column="2" Style="{StaticResource Label}" Text="Market"/><TextBlock Grid.Column="3" Style="{StaticResource Label}" Text="Cheapest"/>
-              <TextBlock Grid.Column="4" Style="{StaticResource Label}" Text="At or below"/><TextBlock Grid.Column="5" Style="{StaticResource Label}" Text="At or above" Margin="6,0,0,0"/></Grid>
+              <TextBlock Grid.Column="4" Style="{StaticResource Label}" Text="Drops to"/><TextBlock Grid.Column="5" Style="{StaticResource Label}" Text="Rises to" Margin="6,0,0,0"/></Grid>
             <ItemsControl ItemsSource="{Binding Favorites.Lines}"><ItemsControl.ItemTemplate><DataTemplate>
               <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,5">
-                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="92"/><ColumnDefinition Width="92"/><ColumnDefinition Width="86"/><ColumnDefinition Width="86"/></Grid.ColumnDefinitions>
+                <StackPanel><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="92"/><ColumnDefinition Width="92"/><ColumnDefinition Width="86"/><ColumnDefinition Width="86"/></Grid.ColumnDefinitions>
                   <Button Style="{StaticResource Star}" HorizontalAlignment="Left" VerticalAlignment="Center"/>
                   <Button Grid.Column="1" Style="{StaticResource NavButton}" Padding="0,2" HorizontalAlignment="Left" Command="{Binding Main.OpenItemCommand}" CommandParameter="{Binding}" ToolTip="Show its prices and sales">
                     <StackPanel><TextBlock Style="{StaticResource ItemName}" Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
                       <TextBlock Style="{StaticResource Label}" FontSize="11"><Run Text="{Binding HouseName, Mode=OneWay}"/> <Run Text="{Binding Version, Mode=OneWay}"/></TextBlock></StackPanel></Button>
                   <TextBlock Grid.Column="2" Text="{Binding Market}" VerticalAlignment="Center"/>
                   <TextBlock Grid.Column="3" Text="{Binding Cheapest}" VerticalAlignment="Center"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Style.Triggers><DataTrigger Binding="{Binding IsReached}" Value="True"><Setter Property="Foreground" Value="{StaticResource Gold}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
-                  <TextBox Grid.Column="4" Padding="6,4" VerticalAlignment="Center" Text="{Binding AtOrBelow}" KeyDown="PriceKey" ToolTip="Good for buying"/>
-                  <TextBox Grid.Column="5" Padding="6,4" Margin="6,0,0,0" VerticalAlignment="Center" Text="{Binding AtOrAbove}" KeyDown="PriceKey" ToolTip="Good for selling"/>
+                  <TextBox Grid.Column="4" Padding="6,4" VerticalAlignment="Center" Text="{Binding AtOrBelow}" KeyDown="PriceKey" ToolTip="Alert me when the cheapest one costs this or less"/>
+                  <TextBox Grid.Column="5" Padding="6,4" Margin="6,0,0,0" VerticalAlignment="Center" Text="{Binding AtOrAbove}" KeyDown="PriceKey" ToolTip="Alert me when the cheapest one costs this or more"/>
                 </Grid>
+                <TextBlock Text="{Binding Status}" Margin="30,3,0,0" FontSize="11.5" TextWrapping="Wrap"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Gold}"/><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock></StackPanel>
               </Border>
             </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
           </StackPanel>
         </StackPanel></Border>
         <Border Style="{StaticResource Card}" Margin="0,0,0,12" DataContext="{Binding Rules}"><StackPanel>
-          <TextBlock Style="{StaticResource Heading}" Text="Which deals turn the top gold"/>
+          <TextBlock Style="{StaticResource Heading}" Text="Which deals turn the banner gold"/>
           <CheckBox Content="Any deal for a favorite, whatever the rules below say" IsChecked="{Binding AnyForFavorites}"/>
           <TextBlock Style="{StaticResource Label}" Text="Confidence at least" Margin="0,4,0,5"/>
           <WrapPanel Margin="0,0,0,12"><RadioButton Content="Low" IsChecked="{Binding Low}" ToolTip="Includes early and uncertain deals"/><RadioButton Content="Medium" IsChecked="{Binding Medium}"/><RadioButton Content="High" IsChecked="{Binding High}"/></WrapPanel>
