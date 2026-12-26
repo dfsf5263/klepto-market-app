@@ -11,6 +11,7 @@ It is made to sit on a second monitor and never sends Windows notifications. The
 - **Opportunities** lists the deals, best first, with the reason and any warnings for each. Hover over a type to see what it means.
 - **Items** finds anything listed and shows its price history, its daily sales and what is listed at each price.
 - **Favorites** is for the items you want to watch. Star any item to add it, set the prices to be told about, and choose which deals turn the window gold.
+- **Trades** shows your real profit for today, 7 days and 30 days, everything you bought, listed and sold, and what your unsold items cost you. An item's page lists your own trades of it.
 - **Monitor** shows whether the Collector is healthy.
 
 Favorites scroll across the top of the window with their market prices, green when the price went up with the newest data and red when it went down. Favorites are kept on your PC.
@@ -27,7 +28,9 @@ The app looks for a new version at startup and once a day. When one is ready, a 
 
 ## In the game
 
-**Settings** can install the [KleptoMarket addon](https://github.com/dfsf5263/klepto-market-addon) and keep it updated. If something else updates it for you, turn off **Keep the addon updated from this app**. Whenever the addon is installed, the app saves your favorites and the newest deals and prices for it in `Interface\AddOns\KleptoMarket_Data`. It writes nothing else in the game's folder, and reads only what the addon saved and the game's own list of item names (`Cache\ADB`), which has the newest items.
+**Settings** can install the [KleptoMarket addon](https://github.com/dfsf5263/klepto-market-addon) and keep it updated. If something else updates it for you, turn off **Keep the addon updated from this app**. Whenever the addon is installed, the app saves your favorites and the newest deals and prices for it in `Interface\AddOns\KleptoMarket_Data`. The addon also records your auction house trades. The app sends them to your Collector, which works out your profit, and then tells the addon which ones arrived. They go nowhere else.
+
+The app writes nothing else in the game's folder, and reads only what the addon saved and the game's own list of item names (`Cache\ADB`), which has the newest items.
 
 ## Build
 

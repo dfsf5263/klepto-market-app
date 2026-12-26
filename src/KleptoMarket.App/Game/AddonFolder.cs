@@ -89,14 +89,23 @@ public sealed class AddonFolder(string game)
         File.Move(file + ".new", file, overwrite: true);
     }
 
+    /// <summary>What the addon saved, one file for each account on this PC.</summary>
+    public IReadOnlyList<FileInfo> SavedFiles()
+    {
+        try
+        {
+            var accounts = Path.Combine(game, "WTF", "Account");
+            return !Directory.Exists(accounts) ? [] : [.. Directory.GetDirectories(accounts).Select(a => new FileInfo(Path.Combine(a, "SavedVariables", Addon + ".lua"))).Where(f => f.Exists)];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+    }
+
     /// <summary>The newest note from any account on this PC, or null when there is none that can be read.</summary>
     public AddonNote? ReadNote()
     {
         try
         {
-            var accounts = Path.Combine(game, "WTF", "Account");
-            if (!Directory.Exists(accounts)) return null;
-            var newest = Directory.GetDirectories(accounts).Select(a => new FileInfo(Path.Combine(a, "SavedVariables", Addon + ".lua"))).Where(f => f.Exists).MaxBy(f => f.LastWriteTimeUtc);
+            var newest = SavedFiles().MaxBy(f => f.LastWriteTimeUtc);
             if (newest is null || LuaText.Read(File.ReadAllText(newest.FullName)).GetValueOrDefault("KleptoMarketDB") is not Dictionary<string, object?> saved) return null;
             return saved.GetValueOrDefault("savedAt") is double at ? new AddonNote(saved.GetValueOrDefault("version") as string ?? "", DateTimeOffset.FromUnixTimeSeconds((long)at),
                 saved.GetValueOrDefault("pricesFrom") is double from ? DateTimeOffset.FromUnixTimeSeconds((long)from) : null) : null;

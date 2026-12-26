@@ -1,0 +1,72 @@
+<UserControl x:Class="KleptoMarket.App.Views.TradesView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:KleptoMarket.App.ViewModels">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="Visible"/>
+    <Style x:Key="Cell" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Setter Property="TextTrimming" Value="CharacterEllipsis"/></Style>
+    <Style x:Key="Amount" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}"><Style.Triggers>
+      <DataTrigger Binding="{Binding Tone}" Value="Up"><Setter Property="Foreground" Value="{StaticResource Up}"/></DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="Down"><Setter Property="Foreground" Value="{StaticResource Down}"/></DataTrigger>
+    </Style.Triggers></Style>
+    <Style x:Key="Small" TargetType="TextBlock" BasedOn="{StaticResource Label}"><Setter Property="FontSize" Value="11"/><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style>
+    <!-- An item's name, which opens it on the Items screen. -->
+    <DataTemplate x:Key="ItemLink"><Button Style="{StaticResource NavButton}" Padding="0,2" HorizontalAlignment="Left" Command="{Binding Main.OpenItemCommand}" CommandParameter="{Binding}" ToolTip="Show its prices and sales">
+      <TextBlock Style="{StaticResource ItemName}" Text="{Binding Name}" TextWrapping="Wrap"/></Button></DataTemplate>
+  </UserControl.Resources>
+  <DockPanel Margin="18,14,6,0">
+    <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Cards}" Margin="0,0,-6,0">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate><DataTemplate><Border Style="{StaticResource Card}" Padding="14,10"><StackPanel>
+        <TextBlock Style="{StaticResource Label}" Text="{Binding Label}"/>
+        <TextBlock Style="{StaticResource Amount}" FontSize="19" FontWeight="SemiBold" Text="{Binding Amount}" TextTrimming="CharacterEllipsis"/>
+        <TextBlock Style="{StaticResource Small}" Text="{Binding Extra}" TextWrapping="Wrap" ToolTip="Such as loot. Without knowing what it cost you, it can't count as profit."/>
+      </StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate>
+    </ItemsControl>
+    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+      <WrapPanel Margin="0,0,14,8">
+        <RadioButton Content="All" IsChecked="True" Command="{Binding OnlyCommand}" CommandParameter="{x:Static vm:TradeFilter.All}"/>
+        <RadioButton Content="Bought" Command="{Binding OnlyCommand}" CommandParameter="{x:Static vm:TradeFilter.Bought}"/>
+        <RadioButton Content="Sold" Command="{Binding OnlyCommand}" CommandParameter="{x:Static vm:TradeFilter.Sold}" ToolTip="At the auction house or to a vendor"/>
+        <RadioButton Content="Listed" Command="{Binding OnlyCommand}" CommandParameter="{x:Static vm:TradeFilter.Listed}" ToolTip="Auctions you put up, and those that expired or that you cancelled"/>
+      </WrapPanel>
+      <StackPanel Orientation="Horizontal" Margin="0,0,14,8">
+        <TextBlock Style="{StaticResource Label}" Text="Find" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBox Width="130" Padding="6,4" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"/>
+      </StackPanel>
+      <TextBlock Style="{StaticResource Label}" Text="{Binding Summary}" VerticalAlignment="Center" Margin="0,0,14,8"/>
+      <TextBlock Foreground="{StaticResource Gold}" Text="{Binding Problem}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,0,8"/>
+    </WrapPanel>
+    <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition x:Name="UnsoldColumn" Width="270"/></Grid.ColumnDefinitions>
+      <DataGrid ItemsSource="{Binding Lines}" Margin="0,0,12,12">
+        <DataGrid.RowStyle><Style TargetType="DataGridRow"><Setter Property="Foreground" Value="{StaticResource Text}"/><Setter Property="ToolTip" Value="{Binding Help}"/>
+          <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{StaticResource Surface}"/></Trigger><DataTrigger Binding="{Binding Help}" Value=""><Setter Property="ToolTip" Value="{x:Null}"/></DataTrigger></Style.Triggers></Style></DataGrid.RowStyle>
+        <DataGrid.Columns>
+          <DataGridTextColumn Header="When" Binding="{Binding When}" SortMemberPath="Trade.At" Width="118" ElementStyle="{StaticResource Label}"/>
+          <DataGridTextColumn Header="What" Binding="{Binding What}" Width="106" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTemplateColumn Header="Item" SortMemberPath="Name" Width="*" MinWidth="110"><DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel Margin="0,3">
+            <ContentPresenter Content="{Binding}"><ContentPresenter.Style><Style TargetType="ContentPresenter"><Setter Property="ContentTemplate" Value="{StaticResource ItemLink}"/><Style.Triggers>
+              <DataTrigger Binding="{Binding CanOpen}" Value="False"><Setter Property="ContentTemplate"><Setter.Value><DataTemplate><TextBlock Text="{Binding Name}" TextWrapping="Wrap" Margin="1,3"/></DataTemplate></Setter.Value></Setter></DataTrigger>
+            </Style.Triggers></Style></ContentPresenter.Style></ContentPresenter>
+            <TextBlock Style="{StaticResource Small}" Text="{Binding Who}" Margin="1,0,0,0" TextTrimming="CharacterEllipsis"/>
+          </StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          <DataGridTextColumn Header="Units" Binding="{Binding Trade.Units}" Width="54" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTextColumn Header="Total" Binding="{Binding Price}" SortMemberPath="Trade.Total" Width="92" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTextColumn Header="Cost you" Binding="{Binding Cost}" SortMemberPath="Trade.Cost" Width="88" ElementStyle="{StaticResource Cell}"/>
+          <DataGridTemplateColumn Header="Profit" SortMemberPath="Trade.Profit" Width="96"><DataGridTemplateColumn.CellTemplate><DataTemplate><StackPanel>
+            <TextBlock Style="{StaticResource Amount}" Text="{Binding Result}" TextTrimming="CharacterEllipsis"/><TextBlock Style="{StaticResource Small}" Text="{Binding Note}"/>
+          </StackPanel></DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+      <TextBlock Text="{Binding Empty}" Margin="8,48,20,0" TextWrapping="Wrap" IsHitTestVisible="False" Style="{StaticResource Label}"/>
+      <Border Grid.Column="1" Style="{StaticResource Card}" Padding="14" VerticalAlignment="Top" Margin="0,0,6,12"><DockPanel>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Heading}" Text="Bought, not sold yet" Margin="0,0,0,2" ToolTip="Items you used up, gave away or crafted with stay here, because the addon can't see that."/>
+        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,8" Text="From the auction house, with what you paid."/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsControl ItemsSource="{Binding Unsold}"><ItemsControl.ItemTemplate><DataTemplate>
+          <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,4"><Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource ItemLink}"/>
+            <StackPanel Grid.Column="1" Margin="8,2,4,0"><TextBlock Text="{Binding Cost}" HorizontalAlignment="Right"/><TextBlock Style="{StaticResource Small}" HorizontalAlignment="Right" Text="{Binding Units}"/></StackPanel>
+          </Grid></Border>
+        </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+      </DockPanel></Border>
+    </Grid>
+  </DockPanel>
+</UserControl>

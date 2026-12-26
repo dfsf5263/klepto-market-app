@@ -21,6 +21,11 @@
           <v:ItemCard Item="{Binding CardItem}" Width="300" VerticalAlignment="Top" Margin="0,0,0,12"/>
         </WrapPanel>
         <TextBlock Style="{StaticResource Label}" Text="{Binding Detail.Message}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+        <Border Margin="0,0,0,12"><Border.Style><Style TargetType="Border" BasedOn="{StaticResource Card}"><Style.Triggers><DataTrigger Binding="{Binding Detail.TradesTable}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style><StackPanel>
+          <TextBlock Style="{StaticResource Heading}" Text="Your trades" Margin="0,0,0,2"/>
+          <TextBlock Style="{StaticResource Label}" Text="{Binding Detail.TradesSummary}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+          <v:NumberTableView DataContext="{Binding Detail.TradesTable}"/>
+        </StackPanel></Border>
         <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
           <DockPanel Margin="0,0,0,8">
             <WrapPanel DockPanel.Dock="Right">

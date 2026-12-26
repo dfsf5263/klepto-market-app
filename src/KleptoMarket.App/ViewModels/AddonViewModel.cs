@@ -19,6 +19,7 @@ public sealed partial class AddonViewModel : ObservableObject
     private AddonFolder? _folder;
     private object? _written;
     private IReadOnlyList<Favorite> _writtenFavorites = [];
+    private object? _writtenReceived;
     private bool _writing;
     private DateTimeOffset _lookAt, _writeAt, _checkAt;
 
@@ -32,6 +33,8 @@ public sealed partial class AddonViewModel : ObservableObject
 
     /// <summary>The Forever folder, or null when it isn't known.</summary>
     public string? Game => _folder?.Game;
+
+    public IReadOnlyList<System.IO.FileInfo> SavedFiles() => _folder?.SavedFiles() ?? [];
 
     public bool KeepUpdated
     {
@@ -94,12 +97,13 @@ public sealed partial class AddonViewModel : ObservableObject
         if (KeepUpdated && CanInstall && now >= _checkAt) await InstallAsync();
     }
 
-    /// <summary>Writes the file once every part of it belongs to the same results, and again when a favorite changes.</summary>
+    /// <summary>Writes the file once every part of it belongs to the same results, and again when a favorite changes or trades arrive.</summary>
     private async Task WriteAsync(Link link, DateTimeOffset now)
     {
         if (_writing || now < _writeAt || link.Live is not { Working: false, ResultsAt: { } resultsAt } live || _main.Opportunities.Loaded is not { } loaded || loaded.ResultsAt != resultsAt) return;
         IReadOnlyList<Favorite> favorites = [.. _main.Settings.Favorites];
-        if (loaded.Equals(_written) && favorites.SequenceEqual(_writtenFavorites)) return;
+        var received = _main.Trades.Received;
+        if (loaded.Equals(_written) && favorites.SequenceEqual(_writtenFavorites) && received == _writtenReceived) return;
         var houses = _main.Prices.Houses.Where(h => live.Snapshots.ContainsKey(h.Id)).ToList();
         if (houses.Count == 0 || houses.Any(h => _main.Prices.ResultsAt(h.Id) != resultsAt)) return;
         var folder = _folder!;
@@ -108,8 +112,8 @@ public sealed partial class AddonViewModel : ObservableObject
         _writing = true;
         try
         {
-            await Task.Run(() => folder.WriteData(AddonData.Write(parts, deals, favorites, now)));
-            (_written, _writtenFavorites) = (loaded, favorites);
+            await Task.Run(() => folder.WriteData(AddonData.Write(parts, deals, favorites, received, now)));
+            (_written, _writtenFavorites, _writtenReceived) = (loaded, favorites, received);
             Sent = $"The newest prices, from {Clock(parts.Min(p => p.TakenAt), now)}, are ready for the game.";
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)

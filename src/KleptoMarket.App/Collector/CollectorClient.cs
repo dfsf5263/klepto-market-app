@@ -14,7 +14,7 @@ public sealed class NotACollectorException() : Exception("Something answered at 
 
 public sealed class BadAnswerException(string detail) : Exception(detail);
 
-/// <summary>Reads one Collector. It never sends anything but the token.</summary>
+/// <summary>Reads one Collector. It never sends anything but the token and the user's own trades.</summary>
 public sealed class CollectorClient : IDisposable
 {
     private readonly HttpClient _http;
@@ -74,6 +74,18 @@ public sealed class CollectorClient : IDisposable
     public Task<IReadOnlyList<HistoryPoint>> GetHistoryAsync(int house, ItemKey item, CancellationToken ct) => GetAsync<IReadOnlyList<HistoryPoint>>(ItemPath(house, item, "history"), ct);
     public Task<ItemSales> GetSalesAsync(int house, ItemKey item, CancellationToken ct) => GetAsync<ItemSales>(ItemPath(house, item, "sales"), ct);
     public Task<ItemDepth> GetDepthAsync(int house, ItemKey item, CancellationToken ct) => GetAsync<ItemDepth>(ItemPath(house, item, "depth"), ct);
+
+    /// <summary>Your own trades, or only those of one item.</summary>
+    public async Task<TradeBook> GetTradesAsync(ItemKey? item, CancellationToken ct)
+    {
+        var book = await GetAsync<TradeBook>("/api/trades?limit=1000" + (item is null ? "" : $"&item={item.ItemId}&variant={Uri.EscapeDataString(item.Variant)}"), ct);
+        if (book.Trades.All(t => t.Name is not null) && book.Holdings.All(h => h.Name is not null)) return book;
+        return await NameAsync(items => book with { Trades = [.. book.Trades.Select(t => GameNames.Name(t, items))], Holdings = [.. book.Holdings.Select(h => GameNames.Name(h, items))] }, ct) ?? book;
+    }
+
+    /// <summary>Sending a trade twice does no harm.</summary>
+    public Task<TradesReceived> SendTradesAsync(SentTrades trades, CancellationToken ct) => AskAsync<TradesReceived>(HttpMethod.Post, "/api/trades", JsonContent.Create(trades, options: CollectorJson.Options), ct);
+
     private static string ItemPath(int house, ItemKey item, string part) => $"/api/houses/{house}/items/{item.ItemId}/{part}?variant={Uri.EscapeDataString(item.Variant)}";
 
     /// <summary>Opens the live connection. <paramref name="closed"/> is called if it drops.</summary>
@@ -96,9 +108,11 @@ public sealed class CollectorClient : IDisposable
         }
     }
 
-    private async Task<T> GetAsync<T>(string path, CancellationToken ct)
+    private Task<T> GetAsync<T>(string path, CancellationToken ct) => AskAsync<T>(HttpMethod.Get, path, null, ct);
+
+    private async Task<T> AskAsync<T>(HttpMethod method, string path, HttpContent? content, CancellationToken ct)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        using var request = new HttpRequestMessage(method, path) { Content = content };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
         using var response = await _http.SendAsync(request, ct);
         if (response.StatusCode == HttpStatusCode.Unauthorized) throw new WrongTokenException();

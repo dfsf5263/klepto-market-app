@@ -14,6 +14,7 @@
             <Button x:Name="ItemsTab" Style="{StaticResource NavButton}" Padding="10,3" Content="Items" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Items}"/>
             <Button x:Name="FavoritesTab" Style="{StaticResource NavButton}" Padding="10,3" AutomationProperties.Name="Favorites" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Favorites}">
               <StackPanel Orientation="Horizontal"><TextBlock Text="Favorites"/><Ellipse><Ellipse.Style><Style TargetType="Ellipse" BasedOn="{StaticResource Dot}"><Style.Triggers><DataTrigger Binding="{Binding PriceAlert}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Ellipse.Style></Ellipse></StackPanel></Button>
+            <Button x:Name="TradesTab" Style="{StaticResource NavButton}" Padding="10,3" Content="Trades" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Trades}"/>
             <Button x:Name="MonitorTab" Style="{StaticResource NavButton}" Padding="10,3" Content="Monitor" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Monitor}"/>
             <Button x:Name="SettingsTab" Style="{StaticResource NavButton}" Padding="10,3" Content="Settings" Command="{Binding GoCommand}" CommandParameter="{x:Static vm:Screen.Settings}"/>
           </StackPanel>
@@ -69,6 +70,7 @@
         <v:OpportunitiesView x:Name="OpportunitiesScreen" DataContext="{Binding Opportunities}"/>
         <v:ItemsView x:Name="ItemsScreen" DataContext="{Binding Items}"/>
         <v:FavoritesView x:Name="FavoritesScreen" DataContext="{Binding FavoritesScreen}"/>
+        <v:TradesView x:Name="TradesScreen" DataContext="{Binding Trades}"/>
         <v:MonitorView x:Name="MonitorScreen" DataContext="{Binding Monitor}"/>
         <v:SettingsView x:Name="SettingsScreen" DataContext="{Binding SettingsScreen}"/>
       </Grid>

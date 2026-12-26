@@ -13,7 +13,7 @@ public static class AddonData
     /// <summary>The addon reads only this. Raise it in both places when older addons could no longer read the file.</summary>
     public const int Format = 1;
 
-    public static string Write(IReadOnlyList<AddonHouse> houses, IReadOnlyList<FoundDeal> deals, IReadOnlyList<Favorite> favorites, DateTimeOffset now)
+    public static string Write(IReadOnlyList<AddonHouse> houses, IReadOnlyList<FoundDeal> deals, IReadOnlyList<Favorite> favorites, IReadOnlyDictionary<string, int> received, DateTimeOffset now)
     {
         var text = new StringBuilder("-- Written by the KleptoMarket app after every update. Money is copper per unit; cost and profit are for all the units.\nKleptoMarketData = {\n");
         text.Append(CultureInfo.InvariantCulture, $"format = {Format},\nwrittenAt = {now.ToUnixTimeSeconds()},\n");
@@ -40,6 +40,9 @@ public static class AddonData
             if (f.AtOrAbove is { } above) text.Append(CultureInfo.InvariantCulture, $", atOrAbove = {above}");
             text.Append(" },\n");
         }
+
+        text.Append("},\n-- The last trade that arrived from each of the addon's lists, so it can forget those.\nreceived = {\n");
+        foreach (var (ledger, number) in received) text.Append(CultureInfo.InvariantCulture, $"[{LuaText.Quote(ledger)}] = {number},\n");
 
         // One long text per house loads at once, where tens of thousands of tables would slow the game's loading screen.
         text.Append("},\n-- By house: \";item:variant:cheapest:market:units\" for everything listed, ending with \";\".\nprices = {\n");

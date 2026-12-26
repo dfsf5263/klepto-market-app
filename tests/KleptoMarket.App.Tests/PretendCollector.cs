@@ -26,6 +26,9 @@ public sealed class PretendCollector : IAsyncDisposable
     public IReadOnlyList<HistoryPoint> History { get; set; } = [];
     public string? DealsQuery { get; private set; }
     public bool DealsFail { get; set; }
+    public List<SentTrades> TradesSent { get; } = [];
+    public bool TradesFail { get; set; }
+    public string? TradesQuery { get; private set; }
     public Uri Address => new(_app.Urls.Single());
 
     private PretendCollector(int port)
@@ -56,6 +59,18 @@ public sealed class PretendCollector : IAsyncDisposable
         _app.MapGet("/api/houses/{house:int}/items/{item:int}/history", () => Results.Json(History, CollectorJson.Options));
         _app.MapGet("/api/houses/{house:int}/items/{item:int}/sales", () => Results.Text(Samples.Text("item-sales"), "application/json"));
         _app.MapGet("/api/houses/{house:int}/items/{item:int}/depth", () => Results.Text(Samples.Text("item-depth"), "application/json"));
+        _app.MapPost("/api/trades", async (HttpRequest request) =>
+        {
+            var sent = (await request.ReadFromJsonAsync<SentTrades>(CollectorJson.Options))!;
+            if (TradesFail) return Results.StatusCode(503);
+            TradesSent.Add(sent);
+            return Results.Json(new TradesReceived(sent.Ledger, sent.Trades.Max(t => t.Number), []), CollectorJson.Options);
+        });
+        _app.MapGet("/api/trades", (HttpRequest request) =>
+        {
+            TradesQuery = request.QueryString.Value;
+            return TradesFail ? Results.StatusCode(503) : Results.Text(Samples.Text("trades"), "application/json");
+        });
         _app.MapHub<LiveHub>("/api/live");
     }
 

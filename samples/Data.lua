@@ -17,6 +17,10 @@ favorites = {
 { house = 111, item = 900001, variant = "", name = "Sample Flask", quality = "Common", atOrBelow = 8500 },
 { house = 117, item = 900002, variant = "12722", name = "Sample \"Quoted\" Helm of the Bear", atOrAbove = 70000 },
 },
+-- The last trade that arrived from each of the addon's lists, so it can forget those.
+received = {
+["1893500000-123456"] = 12,
+},
 -- By house: ";item:variant:cheapest:market:units" for everything listed, ending with ";".
 prices = {
 [111] = ";900001::9000:9100:400;900002:12722:60000:62000:3;",

@@ -49,6 +49,9 @@ public sealed class GameNames(Func<string?> game)
     /// <summary>The game's own name wins, because Blizzard's website data still has some old ones.</summary>
     public static FoundDeal Name(FoundDeal deal, IReadOnlyDictionary<int, GameItem> items) => items.GetValueOrDefault(deal.Deal.Item.ItemId) is { } item ? deal with { Name = Full(item, deal.VersionName), Quality = item.Quality ?? deal.Quality } : deal;
     public static ItemPrice Name(ItemPrice price, IReadOnlyDictionary<int, GameItem> items) => items.GetValueOrDefault(price.ItemId) is { } item ? price with { Name = Full(item, price.VersionName), Quality = item.Quality ?? price.Quality } : price;
+    /// <summary>Only for what the Collector couldn't name.</summary>
+    public static TradeInfo Name(TradeInfo trade, IReadOnlyDictionary<int, GameItem> items) => trade is { Name: null, ItemId: { } id } && items.GetValueOrDefault(id) is { } item ? trade with { Name = item.Name, Quality = item.Quality ?? trade.Quality } : trade;
+    public static Holding Name(Holding held, IReadOnlyDictionary<int, GameItem> items) => held.Name is null && items.GetValueOrDefault(held.ItemId) is { } item ? held with { Name = item.Name, Quality = item.Quality ?? held.Quality } : held;
     private static string Full(GameItem item, string? version) => version is null ? item.Name : $"{item.Name} {version}";
 
     /// <summary>

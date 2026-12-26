@@ -25,6 +25,10 @@ public sealed partial class ItemDetail(MainViewModel main, int house, ItemKey ke
     [ObservableProperty] public partial NumberTable? HistoryTable { get; private set; }
     [ObservableProperty] public partial NumberTable? DaysTable { get; private set; }
     [ObservableProperty] public partial NumberTable? DepthTable { get; private set; }
+    /// <summary>Your own trades of it. Null when there are none.</summary>
+    [ObservableProperty] public partial NumberTable? TradesTable { get; private set; }
+    [ObservableProperty] public partial string TradesSummary { get; private set; } = "";
+    public int TradesFrom { get; private set; } = -1;
     [ObservableProperty] public partial string Message { get; set; } = "Loading...";
 
     public void ShowPrice()
@@ -74,6 +78,21 @@ public sealed partial class ItemDetail(MainViewModel main, int house, ItemKey ke
         LoadedFor = resultsAt;
         Message = "";
         ShowHistory();
+    }
+
+    public async Task LoadTradesAsync(CollectorClient client, int edition)
+    {
+        var book = await client.GetTradesAsync(Key, CancellationToken.None);
+        TradesFrom = edition;
+        var earned = book.Profit.All;
+        TradesSummary = string.Join("  ", new[]
+        {
+            $"Profit {Show.Money(earned.Profit)}.",
+            earned.UnknownIncome != 0 ? $"{Show.Money(earned.UnknownIncome)} more from ones you didn't buy." : null,
+            book.Holdings.Count > 0 ? $"{book.Holdings[0].Units:N0} not sold yet, which cost you {Show.Money(book.UnsoldCost)}." : null,
+        }.Where(s => s is not null));
+        TradesTable = book.Trades.Count == 0 ? null : new NumberTable(["When", "What", "Units", "Total", "Profit"], [.. book.Trades.Select(t => (IReadOnlyList<string>)
+            [t.At.ToLocalTime().ToString("d MMM, h:mm tt", Words), TradeLine.Words(t.Type), $"{t.Units:N0}", t.Total == 0 ? "" : Show.Money(t.Total), t.Profit is { } p ? Show.Money(p) : t.UnknownIncome != 0 ? $"{Show.Money(t.UnknownIncome)}, cost unknown" : ""])]);
     }
 
     [RelayCommand]
@@ -147,9 +166,15 @@ public sealed partial class ItemsViewModel : ObservableObject
     public async Task UpdateAsync(Link link, CollectorClient? client, DateTimeOffset now)
     {
         if (_loading || client is null || link.State != LinkState.Connected || link.Live?.ResultsAt is not { } resultsAt || now < _retryAt) return;
-        if (Detail is not { } detail || detail.LoadedFor == resultsAt) return;
+        if (Detail is not { } detail) return;
+        var edition = _main.Trades.Edition; // 0 until there are trades
+        if (detail.LoadedFor == resultsAt && (edition == 0 || detail.TradesFrom == edition)) return;
         _loading = true;
-        try { await detail.LoadAsync(client, resultsAt); }
+        try
+        {
+            if (detail.LoadedFor != resultsAt) await detail.LoadAsync(client, resultsAt);
+            if (edition > 0 && detail.TradesFrom != edition) await detail.LoadTradesAsync(client, edition);
+        }
         catch (Exception)
         {
             detail.Message = "The history couldn't be loaded. Trying again.";

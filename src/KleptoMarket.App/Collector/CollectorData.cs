@@ -68,3 +68,21 @@ public sealed record ItemSales(IReadOnlyList<SaleDay> Days);
 public sealed record SaleDay(DateOnly Day, double HoursSeen, bool Counted, long Sold, long Possible);
 public sealed record ItemDepth(DateTimeOffset SnapshotAt, IReadOnlyList<DepthLevel> Levels);
 public sealed record DepthLevel(long UnitPrice, long Units, long UnitsSoFar, long CostSoFar);
+
+public enum TradeType { Buy, Post, Sale, Expired, Cancelled, Vendor, Buyback }
+
+/// <summary>A trade as the addon recorded it. Money is copper for all the units together.</summary>
+public sealed record SentTrade(int Number, TradeType Type, DateTimeOffset At, string Who, int Units, int? House, int? Item, string Variant, string? Name, long Total, long Cut, long Deposit, int? Hours, long? Auction, bool Unsure);
+public sealed record SentTrades(string Ledger, IReadOnlyList<SentTrade> Trades);
+/// <summary>Everything up to <c>Received</c> has arrived.</summary>
+public sealed record TradesReceived(string Ledger, int Received, IReadOnlyList<int> Refused);
+
+/// <summary>The user's own trades, newest first. <c>Total</c> can be more than the number sent.</summary>
+public sealed record TradeBook(ProfitPeriods Profit, long UnsoldCost, int Total, IReadOnlyList<TradeInfo> Trades, IReadOnlyList<Holding> Holdings);
+public sealed record ProfitPeriods(Earned Today, Earned Week, Earned Month, Earned All);
+/// <summary><c>Profit</c> covers only units with a known cost. <c>UnknownIncome</c> is what the others brought.</summary>
+public sealed record Earned(long Profit, long UnknownIncome);
+public sealed record TradeInfo(TradeType Type, DateTimeOffset At, string Who, int? House, int? ItemId, string Variant, string? Name, string? Quality, int Units, long Total, long Cut, long Deposit, int? Hours, bool Unsure,
+    long? Cost, long? Profit, long UnknownIncome);
+/// <summary>Bought and not sold yet.</summary>
+public sealed record Holding(int ItemId, string Variant, string? Name, string? Quality, int Units, long Cost);

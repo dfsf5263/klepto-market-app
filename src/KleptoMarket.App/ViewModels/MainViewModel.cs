@@ -7,7 +7,7 @@ using KleptoMarket.App.Shell;
 
 namespace KleptoMarket.App.ViewModels;
 
-public enum Screen { Opportunities, Items, Favorites, Monitor, Settings }
+public enum Screen { Opportunities, Items, Favorites, Trades, Monitor, Settings }
 
 /// <summary>Shared by the tray icon and the window's header. Gold wins, because it is the one worth acting on.</summary>
 public enum Glow { None, Blue, Gold, Grey }
@@ -37,6 +37,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public FavoritesViewModel Favorites { get; }
     public ItemsViewModel Items { get; }
     public FavoritesScreenViewModel FavoritesScreen { get; }
+    public TradesViewModel Trades { get; }
     public MonitorViewModel Monitor { get; }
     public UpdatesViewModel Updates { get; }
     public AddonViewModel Addon { get; }
@@ -65,6 +66,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Items = new ItemsViewModel(this);
         FavoritesScreen = new FavoritesScreenViewModel(this);
         Opportunities = new OpportunitiesViewModel(this);
+        Trades = new TradesViewModel(this, time);
         Addon = new AddonViewModel(this, addon, findGame, time);
         connection.Names = new GameNames(() => Addon.Game);
         SettingsScreen = new SettingsViewModel(this);
@@ -79,6 +81,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Opportunities.Clear();
         Items.Clear();
         Prices.Clear();
+        Trades.Clear();
         return _connection.UseAsync(CollectorClient.ParseAddress(Settings.Server), SettingsStore.Unprotect(Settings.ProtectedToken));
     }
 
@@ -96,6 +99,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _ = Prices.UpdateAsync(_connection.Current, _connection.Client, now, HousesNeeded());
         Items.Picker.ShowHouses();
         FavoritesScreen.Picker.ShowHouses();
+        _ = Trades.UpdateAsync(_connection.Current, _connection.Client, now);
         _ = Items.UpdateAsync(_connection.Current, _connection.Client, now);
         _ = Addon.UpdateAsync(_connection.Current, now);
     }
