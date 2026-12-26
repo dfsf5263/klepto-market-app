@@ -61,8 +61,8 @@ public sealed record ItemPrice(int ItemId, string Variant, string? Name, string?
 public sealed record SellThrough(double LowPercent, double HighPercent);
 public sealed record HistoryPoint(DateTimeOffset TakenAt, long Lowest, long MarketValue, long Median, long Units, int Auctions);
 
-/// <summary>Newest day first.</summary>
-public sealed record ItemSales(IReadOnlyList<SaleDay> Days);
+/// <summary>Newest day first. <c>TimeZone</c> says in words where the days start and end.</summary>
+public sealed record ItemSales(IReadOnlyList<SaleDay> Days, string? TimeZone = null);
 
 /// <summary><c>Possible</c> comes on top of <c>Sold</c>. A day that isn't <c>Counted</c> had too few hours for the average.</summary>
 public sealed record SaleDay(DateOnly Day, double HoursSeen, bool Counted, long Sold, long Possible);

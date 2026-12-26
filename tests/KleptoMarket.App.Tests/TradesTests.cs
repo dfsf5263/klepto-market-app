@@ -131,7 +131,7 @@ public sealed class TradesTests : IAsyncDisposable
         Assert.Equal(Screen.Items, _main.Screen);
         var link = new Link(LinkState.Connected, Start, null, new LiveUpdate("0.8.0", 1, false, new Dictionary<int, DateTimeOffset>(), Start), Samples.Read<StatusInfo>("status"));
         await _main.Items.UpdateAsync(link, _client, Start);
-        Assert.Equal("?limit=1000&item=900001&variant=", _server.TradesQuery);
+        Assert.Equal("?limit=1000&item=900001&variant=&timeZone=" + Uri.EscapeDataString(CollectorClient.ZoneName(TimeZoneInfo.Local)!), _server.TradesQuery);
         Assert.Equal("Profit 1g 81s 28c.  47s 50c more from ones you didn't buy.", _main.Items.Detail!.TradesSummary);
         Assert.Equal("47s 50c, cost unknown", _main.Items.Detail.TradesTable!.Shown[1][4]);
         Assert.Equal("", _main.Items.Detail.Message);

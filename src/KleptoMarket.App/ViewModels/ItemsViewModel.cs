@@ -22,6 +22,7 @@ public sealed partial class ItemDetail(MainViewModel main, int house, ItemKey ke
     [ObservableProperty] public partial IReadOnlyList<HistoryPoint> History { get; private set; } = [];
     /// <summary>Oldest first.</summary>
     [ObservableProperty] public partial IReadOnlyList<SaleDay> Days { get; private set; } = [];
+    [ObservableProperty] public partial string DaysZone { get; private set; } = "";
     [ObservableProperty] public partial NumberTable? HistoryTable { get; private set; }
     [ObservableProperty] public partial NumberTable? DaysTable { get; private set; }
     [ObservableProperty] public partial NumberTable? DepthTable { get; private set; }
@@ -71,6 +72,7 @@ public sealed partial class ItemDetail(MainViewModel main, int house, ItemKey ke
         _history = await history;
         var days = (await sales).Days;
         Days = [.. days.Take(MostDays).Reverse()];
+        DaysZone = (await sales).TimeZone is { } zone ? $" Days are in {zone}." : "";
         DaysTable = new NumberTable(["Day", "Clearly sold", "May have sold too", "Hours seen"], [.. days.Select(d => (IReadOnlyList<string>)
             [d.Day.ToString("d MMM yyyy", Words), Show.Number(d.Sold), Show.Number(d.Possible), Show.Number(d.HoursSeen) + (d.Counted ? "" : ", too few to count")])]);
         DepthTable = new NumberTable(["Each", "Listed at this price", "Up to here", "Cost to buy them all"], [.. (await depth).Levels.Select(l => (IReadOnlyList<string>)

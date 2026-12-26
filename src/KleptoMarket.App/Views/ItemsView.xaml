@@ -45,7 +45,7 @@
         </StackPanel></Border>
         <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
           <TextBlock Style="{StaticResource Heading}" Text="Sold each day" Margin="0,0,0,2"/>
-          <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,8" Text="Blizzard doesn't say what sold, so this is worked out from listings that disappeared."/>
+          <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,8"><Run Text="Blizzard doesn't say what sold, so this is worked out from listings that disappeared."/><Run Text="{Binding Detail.DaysZone, Mode=OneWay}"/></TextBlock>
           <WrapPanel Margin="0,0,0,4">
             <Rectangle Width="10" Height="10" Fill="#338CED" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Style="{StaticResource Label}" Text="Clearly sold" Margin="0,0,16,0"/>
             <Rectangle Width="10" Height="10" Fill="#1757AC" VerticalAlignment="Center" Margin="0,0,6,0"/><TextBlock Style="{StaticResource Label}" Text="May have sold too"/>

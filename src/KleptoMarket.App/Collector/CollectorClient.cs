@@ -96,10 +96,16 @@ public sealed class CollectorClient : IDisposable
     public Task<ItemSales> GetSalesAsync(int house, ItemKey item, CancellationToken ct) => GetAsync<ItemSales>(ItemPath(house, item, "sales"), ct);
     public Task<ItemDepth> GetDepthAsync(int house, ItemKey item, CancellationToken ct) => GetAsync<ItemDepth>(ItemPath(house, item, "depth"), ct);
 
-    /// <summary>Your own trades, or only those of one item.</summary>
+    /// <summary>What the Collector calls this PC's time zone, such as "Europe/London". Null when Windows has no such name for it.</summary>
+    public static string? ZoneName(TimeZoneInfo zone) => zone.HasIanaId ? zone.Id : TimeZoneInfo.TryConvertWindowsIdToIanaId(zone.Id, out var id) ? id : null;
+
+    /// <summary>Your own trades, or only those of one item. "Today" is a day where this PC is.</summary>
     public async Task<TradeBook> GetTradesAsync(ItemKey? item, CancellationToken ct)
     {
-        var book = await GetAsync<TradeBook>("/api/trades?limit=1000" + (item is null ? "" : $"&item={item.ItemId}&variant={Uri.EscapeDataString(item.Variant)}"), ct);
+        TimeZoneInfo.ClearCachedData(); // it can change while the app is open
+        var zone = ZoneName(TimeZoneInfo.Local);
+        var book = await GetAsync<TradeBook>("/api/trades?limit=1000" + (item is null ? "" : $"&item={item.ItemId}&variant={Uri.EscapeDataString(item.Variant)}")
+            + (zone is null ? "" : "&timeZone=" + Uri.EscapeDataString(zone)), ct);
         if (book.Trades.All(t => t.Name is not null)) return book;
         return await NameAsync(items => book with { Trades = [.. book.Trades.Select(t => GameNames.Name(t, items))] }, ct) ?? book;
     }
