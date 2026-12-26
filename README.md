@@ -5,14 +5,19 @@ A Windows app that shows auction house deals for WoW Forever. It is the window o
 It is made to sit on a second monitor and never sends Windows notifications. The window tells you things with color:
 
 - **Blue:** new data is arriving
-- **Gold:** a deal was found, until you click the top of the window
+- **Gold:** a deal was found or a favorite reached your price, until you click the top of the window
 - **Grey:** the connection or the data needs attention
 
-Opportunities lists the deals, best first, with the reason and any warnings for each. Monitor shows whether the Collector is healthy.
+- **Opportunities** lists the deals, best first, with the reason and any warnings for each.
+- **Items** finds anything listed and shows its price history, its daily sales and what is listed at each price.
+- **Favorites** is for the items you want to watch. Star any item to add it, set the prices to be told about, and choose which deals turn the window gold.
+- **Monitor** shows whether the Collector is healthy.
+
+Favorites scroll across the top of the window with their market prices. The arrow shows whether that is higher or lower than a day ago. Favorites are kept on your PC.
 
 Closing the window keeps the app in the tray, by the clock. To quit, right-click its icon there.
 
-The item box beside a deal comes from Wowhead's own embed script. It can be turned off in Settings.
+The item box comes from Wowhead's own embed script. It can be turned off in Settings.
 
 ## Install
 

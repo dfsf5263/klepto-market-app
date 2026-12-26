@@ -6,7 +6,7 @@ using KleptoMarket.App.Shell;
 
 namespace KleptoMarket.App.ViewModels;
 
-public enum Screen { Opportunities, Monitor, Settings }
+public enum Screen { Opportunities, Items, Favorites, Monitor, Settings }
 
 /// <summary>Shared by the tray icon and the window's header. Gold wins, because it is the one worth acting on.</summary>
 public enum Glow { None, Blue, Gold, Grey }
@@ -19,6 +19,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private readonly CollectorConnection _connection;
     private readonly TimeProvider _time;
     private DateTimeOffset _previewUntil;
+    private string? _dealAlert;
 
     [ObservableProperty] public partial Headline Headline { get; private set; } = new(Mood.Quiet, false, "Starting", "");
     [ObservableProperty] public partial Glow Glow { get; private set; }
@@ -27,7 +28,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] public partial bool Animate { get; private set; }
 
     public OpportunitiesViewModel Opportunities { get; }
-    public static string AppName { get; } = $"KleptoMarket {typeof(MainViewModel).Assembly.GetName().Version!.ToString(3)}";
+    public PriceBook Prices { get; } = new();
+    public FavoritesViewModel Favorites { get; }
+    public ItemsViewModel Items { get; }
+    public FavoritesScreenViewModel FavoritesScreen { get; }
     public MonitorViewModel Monitor { get; }
     public UpdatesViewModel Updates { get; }
     public SettingsViewModel SettingsScreen { get; }
@@ -51,6 +55,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Settings = store.Load();
         Updates = new UpdatesViewModel(updates, time);
         Monitor = new MonitorViewModel(Updates);
+        Favorites = new FavoritesViewModel(this);
+        Items = new ItemsViewModel(this);
+        FavoritesScreen = new FavoritesScreenViewModel(this);
         Opportunities = new OpportunitiesViewModel(this);
         SettingsScreen = new SettingsViewModel(this);
         connection.Changed += _ => onScreen(Refresh);
@@ -61,6 +68,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public Task ConnectAsync()
     {
         Opportunities.Clear();
+        Items.Clear();
+        Prices.Clear();
         return _connection.UseAsync(CollectorClient.ParseAddress(Settings.Server), SettingsStore.Unprotect(Settings.ProtectedToken));
     }
 
@@ -75,13 +84,45 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Monitor.Show(_connection.Current, now, _time.LocalTimeZone);
         _ = Updates.UpdateAsync(_connection.Current.Version);
         _ = Opportunities.UpdateAsync(_connection.Current, _connection.Client, now);
+        _ = Prices.UpdateAsync(_connection.Current, _connection.Client, now, HousesNeeded());
+        Items.Picker.ShowHouses();
+        FavoritesScreen.Picker.ShowHouses();
+        _ = Items.UpdateAsync(_connection.Current, _connection.Client, now);
+    }
+
+    /// <summary>A house's prices are only loaded while something shows them.</summary>
+    private HashSet<int> HousesNeeded()
+    {
+        var needed = Favorites.Lines.Select(l => l.HouseId).ToHashSet();
+        if (Screen == Screen.Items && Items.Picker.HouseId is { } a) needed.Add(a);
+        if (Screen == Screen.Favorites && FavoritesScreen.Picker.HouseId is { } b) needed.Add(b);
+        return needed;
+    }
+
+    partial void OnScreenChanged(Screen value)
+    {
+        if (SettingsScreen is not null) Refresh(); // not while starting up
+    }
+
+    [RelayCommand]
+    private void OpenItem(MarketItem item)
+    {
+        Items.Open(item);
+        Screen = Screen.Items;
     }
 
     /// <summary>Turns the header gold until it is clicked.</summary>
     public void Alert(string text)
     {
-        AlertText = text;
-        Refresh();
+        _dealAlert = text;
+        ShowAlerts();
+    }
+
+    public void ShowAlerts()
+    {
+        string?[] alerts = [_dealAlert, Favorites?.Alert];
+        AlertText = alerts.Any(a => a is not null) ? string.Join("  |  ", alerts.Where(a => a is not null)) : null;
+        if (SettingsScreen is not null) Refresh();
     }
 
     public void PreviewWorking()
@@ -90,15 +131,17 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Refresh();
     }
 
-    /// <summary>Clicking the gold banner shows the deals it is about.</summary>
+    /// <summary>Clicking the gold banner shows the deals or favorites it is about.</summary>
     [RelayCommand]
     private void DismissAlert()
     {
         if (AlertText is null) return;
-        AlertText = null;
-        Screen = Screen.Opportunities;
+        var screen = _dealAlert is not null ? Screen.Opportunities : Screen.Favorites;
+        _dealAlert = null;
         Opportunities.Seen();
-        Refresh();
+        Favorites.Seen();
+        ShowAlerts();
+        Screen = screen;
     }
 
     [RelayCommand] private void Go(Screen screen) => Screen = screen;

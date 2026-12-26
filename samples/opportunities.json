@@ -22,6 +22,7 @@
     {
       "buyAtHouse": 111,
       "name": "Sample Flask",
+      "quality": "Common",
       "firstSeen": "2030-01-15T14:15:00Z",
       "deal": {
         "type": "Flip",
@@ -68,6 +69,7 @@
     {
       "buyAtHouse": 117,
       "name": null,
+      "quality": null,
       "firstSeen": "2030-01-15T15:14:50Z",
       "deal": {
         "type": "BlackwaterToAlliance",
@@ -118,6 +120,7 @@
     {
       "buyAtHouse": 111,
       "name": "Sample Ore",
+      "quality": "Uncommon",
       "firstSeen": "2030-01-15T15:15:00Z",
       "deal": {
         "type": "Vendor",

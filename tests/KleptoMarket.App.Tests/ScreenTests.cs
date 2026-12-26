@@ -35,11 +35,11 @@ public sealed class ScreenTests
     }
 
     [Theory]
-    [InlineData("0.5.0", 1, Fit.Good)]
-    [InlineData("0.5.1", 1, Fit.CollectorNewer)]
+    [InlineData("0.6.0", 1, Fit.Good)]
+    [InlineData("0.6.1", 1, Fit.CollectorNewer)]
     [InlineData("0.10.0", 1, Fit.CollectorNewer)]
-    [InlineData("0.4.9", 1, Fit.CollectorOlder)]
-    [InlineData("0.6.0", 2, Fit.AppTooOld)]
+    [InlineData("0.5.9", 1, Fit.CollectorOlder)]
+    [InlineData("0.7.0", 2, Fit.AppTooOld)]
     [InlineData("0.3.0", 0, Fit.CollectorTooOld)]
     public void Versions_are_compared(string version, int data, Fit expected) => Assert.Equal(expected, Compatibility.Check(new VersionInfo(version, data, CollectorHealth.Ok)));
 

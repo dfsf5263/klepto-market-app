@@ -53,6 +53,15 @@ public sealed class CollectorClient : IDisposable
     public Task<Opportunities> GetOpportunitiesAsync(long minProfit, decimal minReturn, CancellationToken ct) =>
         GetAsync<Opportunities>(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"/api/opportunities?minConfidence=Low&limit=1000&minProfit={minProfit}&minReturn={minReturn}"), ct);
 
+    /// <summary>The newest price of everything listed in a house.</summary>
+    public Task<IReadOnlyList<ItemPrice>> GetItemsAsync(int house, CancellationToken ct) => GetAsync<IReadOnlyList<ItemPrice>>($"/api/houses/{house}/items", ct);
+
+    /// <summary>One point for each hour the item was listed, oldest first.</summary>
+    public Task<IReadOnlyList<HistoryPoint>> GetHistoryAsync(int house, ItemKey item, CancellationToken ct) => GetAsync<IReadOnlyList<HistoryPoint>>(ItemPath(house, item, "history"), ct);
+    public Task<ItemSales> GetSalesAsync(int house, ItemKey item, CancellationToken ct) => GetAsync<ItemSales>(ItemPath(house, item, "sales"), ct);
+    public Task<ItemDepth> GetDepthAsync(int house, ItemKey item, CancellationToken ct) => GetAsync<ItemDepth>(ItemPath(house, item, "depth"), ct);
+    private static string ItemPath(int house, ItemKey item, string part) => $"/api/houses/{house}/items/{item.ItemId}/{part}?variant={Uri.EscapeDataString(item.Variant)}";
+
     /// <summary>Opens the live connection. <paramref name="closed"/> is called if it drops.</summary>
     public async Task<IAsyncDisposable> ListenAsync(Action<LiveUpdate> update, Action closed, CancellationToken ct)
     {

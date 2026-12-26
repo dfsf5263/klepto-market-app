@@ -41,7 +41,7 @@ public enum TimeToSell { Unknown, WithinADay, OneToThreeDays, ThreeToSevenDays, 
 
 /// <summary>Deals, best first. <c>Total</c> can be more than the number sent.</summary>
 public sealed record Opportunities(long Total, IReadOnlyList<FoundDeal> Deals);
-public sealed record FoundDeal(int BuyAtHouse, string? Name, DateTimeOffset FirstSeen, Deal Deal)
+public sealed record FoundDeal(int BuyAtHouse, string? Name, string? Quality, DateTimeOffset FirstSeen, Deal Deal)
 {
     public DealKey Key => new(BuyAtHouse, Deal.Type, Deal.Item);
 }
@@ -52,4 +52,18 @@ public sealed record ItemKey(int ItemId, string Variant);
 public sealed record Deal(DealType Type, ItemKey Item, int Units, long LowestPrice, long HighestPrice, long Cost, long SellPrice, long Profit,
     decimal ReturnPercent, long MostToPay, Confidence Confidence, string Reason, IReadOnlyList<string> Warnings, SellingOutlook? Selling);
 public sealed record SellingOutlook(SalesEstimate Sales, TimeToSell TimeToSell, long? DepositIfUnsold, long? LikelyDeposits);
-public sealed record SalesEstimate(double Low, double High, double Expected, int Days);
+public sealed record SalesEstimate(double Low, double High, double Expected, int Days, Confidence Confidence = Confidence.Low);
+
+/// <summary>One item, or one version of it, in one house. Prices are copper per unit. <c>Quality</c> is its rarity, such as "Uncommon", or null when not known.</summary>
+public sealed record ItemPrice(int ItemId, string Variant, string? Name, string? Quality, long Lowest, long MarketValue, long Median, long Units, int Auctions,
+    long? MarketValueDayAgo, SalesEstimate? SalesPerDay, SellThrough? SellThrough);
+public sealed record SellThrough(double LowPercent, double HighPercent);
+public sealed record HistoryPoint(DateTimeOffset TakenAt, long Lowest, long MarketValue, long Median, long Units, int Auctions);
+
+/// <summary>Newest day first.</summary>
+public sealed record ItemSales(IReadOnlyList<SaleDay> Days);
+
+/// <summary><c>Possible</c> comes on top of <c>Sold</c>. A day that isn't <c>Counted</c> had too few hours for the average.</summary>
+public sealed record SaleDay(DateOnly Day, double HoursSeen, bool Counted, long Sold, long Possible);
+public sealed record ItemDepth(DateTimeOffset SnapshotAt, IReadOnlyList<DepthLevel> Levels);
+public sealed record DepthLevel(long UnitPrice, long Units, long UnitsSoFar, long CostSoFar);

@@ -22,18 +22,18 @@
         <CheckBox Content="Open when WoW starts" IsChecked="{Binding OpenWithGame}" Margin="0,0,0,4"/>
         <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="22,0,0,10" Text="The app waits in the tray from when you sign in. If you quit it there, it can't open with the game until you start it again."/>
         <CheckBox Content="Always on top" IsChecked="{Binding AlwaysOnTop}"/>
+        <CheckBox Content="Scroll my favorites across the top" IsChecked="{Binding ShowTicker}"/>
         <CheckBox Content="Animate the colors" IsChecked="{Binding Animate}"/>
         <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="Closing the window keeps the app in the tray, by the clock. To quit, right-click its icon there."/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
         <TextBlock Style="{StaticResource Heading}" Text="Item details"/>
-        <CheckBox Content="Show Wowhead's item box for the selected deal" IsChecked="{Binding ShowWowhead}"/>
+        <CheckBox Content="Show Wowhead's item box for the selected item" IsChecked="{Binding ShowWowhead}"/>
         <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="Wowhead can see which items you look at, like when you visit its site. It is never sent your token, prices or deals."/>
       </StackPanel></Border>
       <Border Style="{StaticResource Card}"><StackPanel>
         <TextBlock Style="{StaticResource Heading}" Text="What the colors mean"/>
-        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,10" Text="Blue: new data is arriving. Gold: a deal was found, until you click the top of the window. Other new deals only get a gold edge in the list. Grey: the connection or data needs attention."/>
-        <CheckBox Content="Turn gold for early and uncertain deals too" IsChecked="{Binding AlertOnEarly}"/>
+        <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,10" Text="Blue: new data is arriving. Gold: a deal was found or a favorite reached your price, until you click the top of the window. The Favorites screen has the rules. Other new deals only get a gold edge in the list. Grey: the connection or data needs attention."/>
         <WrapPanel><Button Content="Show blue" Command="{Binding ShowBlueCommand}" Margin="0,0,8,0"/><Button Content="Show gold" Command="{Binding ShowGoldCommand}"/></WrapPanel>
       </StackPanel></Border>
     </StackPanel>

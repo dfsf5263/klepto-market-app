@@ -120,10 +120,29 @@ public sealed class OpportunitiesTests : IAsyncDisposable
     [Fact]
     public async Task Uncertain_deals_turn_it_gold_when_asked_to()
     {
-        _main.Settings = _main.Settings with { AlertOnEarly = true };
+        _main.Settings = _main.Settings with { Alerts = new AlertRules { Confidence = Confidence.Low } };
         await ResultsAsync(Sample[2]);
         await ResultsAsync(Sample[1], Sample[2]);
         Assert.Equal("1 new deal, best 3g", _main.AlertText);
+    }
+
+    [Fact]
+    public async Task A_deal_that_becomes_sure_is_news()
+    {
+        var unsure = Sample[0] with { Deal = Sample[0].Deal with { Confidence = Confidence.Low } };
+        await ResultsAsync(unsure);
+        await ResultsAsync(unsure);
+        Assert.Null(_main.AlertText);
+        await ResultsAsync(Sample[0]);
+        Assert.Equal(("1 new deal, best 3g", true, false), (_main.AlertText, Screen.Lines[0].IsAlert, Screen.Lines[0].IsNew));
+    }
+
+    [Fact]
+    public async Task Names_carry_their_rarity_and_types_are_short()
+    {
+        await ResultsAsync([.. Sample]);
+        Assert.Equal(["Common", null, "Uncommon"], Screen.Lines.Select(l => l.Quality));
+        Assert.Equal(("B2A", "Blackwater to Alliance (B2A)"), (Screen.Lines[1].ShortType, Screen.Lines[1].Type));
     }
 
     [Fact]

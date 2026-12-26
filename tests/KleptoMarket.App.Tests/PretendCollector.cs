@@ -22,6 +22,8 @@ public sealed class PretendCollector : IAsyncDisposable
     public string Status { get; set; } = Samples.Text("status");
     public int StatusReads;
     public Opportunities Deals { get; set; } = new(0, []);
+    public IReadOnlyList<ItemPrice> Items { get; set; } = [];
+    public IReadOnlyList<HistoryPoint> History { get; set; } = [];
     public string? DealsQuery { get; private set; }
     public bool DealsFail { get; set; }
     public Uri Address => new(_app.Urls.Single());
@@ -50,6 +52,10 @@ public sealed class PretendCollector : IAsyncDisposable
             DealsQuery = request.QueryString.Value;
             return DealsFail ? Results.StatusCode(500) : Results.Json(Deals, CollectorJson.Options);
         });
+        _app.MapGet("/api/houses/{house:int}/items", () => Results.Json(Items, CollectorJson.Options));
+        _app.MapGet("/api/houses/{house:int}/items/{item:int}/history", () => Results.Json(History, CollectorJson.Options));
+        _app.MapGet("/api/houses/{house:int}/items/{item:int}/sales", () => Results.Text(Samples.Text("item-sales"), "application/json"));
+        _app.MapGet("/api/houses/{house:int}/items/{item:int}/depth", () => Results.Text(Samples.Text("item-depth"), "application/json"));
         _app.MapHub<LiveHub>("/api/live");
     }
 

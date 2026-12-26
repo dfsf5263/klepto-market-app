@@ -14,7 +14,11 @@ public sealed record AppSettings
     public bool AlwaysOnTop { get; init; }
     public bool OpenWithGame { get; init; }
     public bool ShowEarly { get; init; } = true;
+    /// <summary>Version 0.1 had only this instead of rules. Loading turns it into one.</summary>
     public bool AlertOnEarly { get; init; }
+    public AlertRules Alerts { get; init; } = new();
+    public IReadOnlyList<Favorite> Favorites { get; init; } = [];
+    public bool ShowTicker { get; init; } = true;
     public bool ShowWowhead { get; init; } = true;
     public decimal MinProfitGold { get; init; } = 5;
     public decimal MinReturn { get; init; } = 20;
@@ -33,7 +37,11 @@ public sealed class SettingsStore(string folder)
     /// <summary>A missing or damaged file gives the defaults, so the app always opens.</summary>
     public AppSettings Load()
     {
-        try { return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_file)) ?? new AppSettings(); }
+        try
+        {
+            var settings = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_file)) ?? new AppSettings();
+            return settings.AlertOnEarly ? settings with { AlertOnEarly = false, Alerts = settings.Alerts with { Confidence = Collector.Confidence.Low } } : settings;
+        }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return new AppSettings(); }
     }
 

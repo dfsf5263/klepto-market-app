@@ -1,0 +1,28 @@
+<UserControl x:Class="KleptoMarket.App.Views.Ticker" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Height="30" TextOptions.TextFormattingMode="Ideal">
+  <UserControl.Resources>
+    <DataTemplate x:Key="Item">
+      <Button Style="{StaticResource NavButton}" Padding="0" Margin="0,0,34,0" Command="{Binding Main.OpenItemCommand}" CommandParameter="{Binding}" ToolTip="{Binding Tip}" Focusable="False">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="{Binding Name}" Style="{StaticResource ItemName}"/>
+          <TextBlock Text="{Binding Elsewhere}" Margin="5,0,0,0"><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource Label}"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+          <TextBlock Text="{Binding Market}" Margin="8,0,0,0" FontWeight="SemiBold"/>
+          <TextBlock Margin="6,0,0,0"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+            <DataTrigger Binding="{Binding IsUp}" Value="True"><Setter Property="Text" Value="&#x25B2;"/><Setter Property="Foreground" Value="{StaticResource Up}"/></DataTrigger>
+            <DataTrigger Binding="{Binding IsDown}" Value="True"><Setter Property="Text" Value="&#x25BC;"/><Setter Property="Foreground" Value="{StaticResource Down}"/></DataTrigger>
+          </Style.Triggers></Style></TextBlock.Style></TextBlock>
+        </StackPanel>
+      </Button>
+    </DataTemplate>
+    <Style x:Key="Strip" TargetType="ItemsControl">
+      <Setter Property="ItemTemplate" Value="{StaticResource Item}"/><Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></Setter.Value></Setter>
+    </Style>
+  </UserControl.Resources>
+  <Border Background="{StaticResource Back}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+    <Canvas x:Name="View" ClipToBounds="True" Background="Transparent">
+      <!-- The same strip twice, so one follows the other without a break. -->
+      <ItemsControl x:Name="One" Style="{StaticResource Strip}" ItemsSource="{Binding Lines}" Canvas.Top="6"><ItemsControl.RenderTransform><TranslateTransform x:Name="OneAt"/></ItemsControl.RenderTransform></ItemsControl>
+      <ItemsControl x:Name="Two" Style="{StaticResource Strip}" ItemsSource="{Binding Lines}" Canvas.Top="6"><ItemsControl.RenderTransform><TranslateTransform x:Name="TwoAt"/></ItemsControl.RenderTransform></ItemsControl>
+    </Canvas>
+  </Border>
+</UserControl>

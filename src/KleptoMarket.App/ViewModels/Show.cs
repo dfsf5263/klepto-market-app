@@ -1,10 +1,11 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 using KleptoMarket.App.Collector;
 
 namespace KleptoMarket.App.ViewModels;
 
 /// <summary>Turns the Collector's values into words.</summary>
-public static class Show
+public static partial class Show
 {
     public const long Gold = 10_000;
 
@@ -20,9 +21,26 @@ public static class Show
     /// <summary>Only the largest part, for a quick look: "14g".</summary>
     public static string ShortMoney(long copper) => Money(copper).Split(' ')[0];
 
+    /// <summary>Reads "4s 80c", "1g20s" or a plain number of gold such as "1.5". Null when it isn't money.</summary>
+    public static long? ParseMoney(string text)
+    {
+        text = text.Trim().Replace(",", "").ToLowerInvariant();
+        if (Amount(text) is { } gold) return (long)(gold * Gold);
+        if (text.Length == 0 || !Coins().Match(text).Success) return null;
+        var m = Coins().Match(text);
+        long Part(int i) => m.Groups[i].Success ? long.Parse(m.Groups[i].Value, CultureInfo.InvariantCulture) : 0;
+        return Part(1) * Gold + Part(2) * 100 + Part(3);
+    }
+
+    [GeneratedRegex(@"^(?:([0-9]{1,7})\s*g)?\s*(?:([0-9]{1,7})\s*s)?\s*(?:([0-9]{1,7})\s*c)?$")] private static partial Regex Coins();
+
+    /// <summary>A number of zero or more, or null.</summary>
+    public static decimal? Amount(string text) => decimal.TryParse(text.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) && n <= 1_000_000 ? n : null;
+    public static string Plain(decimal n) => n.ToString("0.##", CultureInfo.InvariantCulture);
+
     public static string Type(DealType type) => type switch
     {
-        DealType.Flip => "Flip", DealType.BlackwaterToAlliance => "Blackwater to Alliance", DealType.Vendor => "Vendor", _ => "Weekly",
+        DealType.Flip => "Flip", DealType.BlackwaterToAlliance => "Blackwater to Alliance (B2A)", DealType.Vendor => "Vendor", _ => "Weekly",
     };
 
     public static string Speed(TimeToSell? time) => time switch

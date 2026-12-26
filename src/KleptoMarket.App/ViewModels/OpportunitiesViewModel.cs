@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -11,16 +10,14 @@ namespace KleptoMarket.App.ViewModels;
 /// One line in the list. The ones a gold banner is about are gold until it is clicked. Other new ones have a gold edge until the
 /// next results, and changed ones flash blue.
 /// </summary>
-public sealed partial class DealLine(int rank, FoundDeal found, string house) : ObservableObject
+public sealed partial class DealLine(MainViewModel main, int rank, FoundDeal found, string house) : MarketItem(main, found.BuyAtHouse, found.Deal.Item, found.Name, found.Quality)
 {
     public FoundDeal Found => found;
     public Deal Deal => found.Deal;
     public int Rank => rank;
-    public string Name => found.Name ?? $"Item {found.Deal.Item.ItemId}";
     public string Type => Show.Type(Deal.Type);
-    public string ShortType => Deal.Type == DealType.BlackwaterToAlliance ? "Blackwater" : Type;
+    public string ShortType => Deal.Type == DealType.BlackwaterToAlliance ? "B2A" : Type;
     public string House => house;
-    public string WowheadPage => string.Create(CultureInfo.InvariantCulture, $"https://www.wowhead.com/forever/item={found.Deal.Item.ItemId}");
     public string Cost => Show.Money(Deal.Cost);
     public string Profit => Show.Money(Deal.Profit);
     public string Return => Deal.ReturnPercent.ToString("N0", CultureInfo.InvariantCulture) + "%";
@@ -32,10 +29,6 @@ public sealed partial class DealLine(int rank, FoundDeal found, string house) : 
     public bool IsNew { get; init; }
     [ObservableProperty] public partial bool IsAlert { get; set; }
     [ObservableProperty] public partial bool IsChanged { get; set; }
-
-    /// <summary>Opens the item's page in your own browser.</summary>
-    [RelayCommand]
-    private void OpenWowhead() => Process.Start(new ProcessStartInfo(WowheadPage) { UseShellExecute = true });
 
     private static IReadOnlyList<Fact> FactsOf(FoundDeal found, string house)
     {
@@ -91,6 +84,7 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
         ShowEarly = main.Settings.ShowEarly;
         MinProfit = main.Settings.MinProfitGold.ToString(CultureInfo.InvariantCulture);
         MinReturn = main.Settings.MinReturn.ToString(CultureInfo.InvariantCulture);
+        main.Favorites.Changed += () => { foreach (var line in _all) line.FavoritesChanged(); };
         _ready = true;
     }
 
@@ -107,9 +101,8 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
         _main.Settings = _main.Settings with { ShowEarly = value };
         Fill();
     }
-    partial void OnMinProfitChanged(string value) { if (_ready && Amount(value) is { } n) _main.Settings = _main.Settings with { MinProfitGold = n }; }
-    partial void OnMinReturnChanged(string value) { if (_ready && Amount(value) is { } n) _main.Settings = _main.Settings with { MinReturn = n }; }
-    private static decimal? Amount(string text) => decimal.TryParse(text.Trim(), NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) && n <= 1_000_000 ? n : null;
+    partial void OnMinProfitChanged(string value) { if (_ready && Show.Amount(value) is { } n) _main.Settings = _main.Settings with { MinProfitGold = n }; }
+    partial void OnMinReturnChanged(string value) { if (_ready && Show.Amount(value) is { } n) _main.Settings = _main.Settings with { MinReturn = n }; }
 
     [RelayCommand]
     private void Only(DealType? type)
@@ -145,24 +138,28 @@ public sealed partial class OpportunitiesViewModel : ObservableObject
     {
         // Only new results can bring a new deal. The first list, or one with other limits, has nothing fair to compare with.
         var before = _loaded is { } l && l.MinProfit == wanted.MinProfit && l.MinReturn == wanted.MinReturn ? _all.ToDictionary(x => x.Found.Key) : null;
+        List<FoundDeal> news = [];
         _all = [.. got.Deals.Select((d, i) =>
         {
             var old = before?.GetValueOrDefault(d.Key);
             var isNew = before is not null && old is null;
-            return new DealLine(i + 1, d, _houses.GetValueOrDefault(d.BuyAtHouse, $"House {d.BuyAtHouse}"))
+            // A deal that was too uncertain an hour ago is news once it passes the rules.
+            var isNews = before is not null && Wanted(d) && (old is null || !Wanted(old.Found));
+            if (isNews) news.Add(d);
+            return new DealLine(_main, i + 1, d, _houses.GetValueOrDefault(d.BuyAtHouse, $"House {d.BuyAtHouse}"))
             {
                 IsNew = isNew,
-                IsAlert = old?.IsAlert == true || (isNew && (d.Deal.Confidence > Confidence.Low || _main.Settings.AlertOnEarly)),
+                IsAlert = old?.IsAlert == true || isNews,
                 IsChanged = old is not null && (old.Deal.Profit, old.Deal.Units, old.Deal.LowestPrice) != (d.Deal.Profit, d.Deal.Units, d.Deal.LowestPrice),
             };
         })];
         (_loaded, _total, _flashedAt) = (wanted, got.Total, now);
         Fill();
 
-        var worthIt = _all.Where(x => x.IsNew && x.IsAlert).ToList();
-        if (worthIt.Count > 0)
-            _main.Alert($"{worthIt.Count} new deal{(worthIt.Count == 1 ? "" : "s")}, best {Show.ShortMoney(worthIt.Max(x => x.Deal.Profit))}");
+        if (news.Count > 0) _main.Alert($"{news.Count} new deal{(news.Count == 1 ? "" : "s")}, best {Show.ShortMoney(news.Max(x => x.Deal.Profit))}");
     }
+
+    private bool Wanted(FoundDeal found) => _main.Settings.Alerts.Wants(found.Deal, _main.Favorites.HasAnywhere(found.Deal.Item));
 
     /// <summary>The banner was clicked, so its deals no longer need to stand out.</summary>
     public void Seen()
