@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -20,12 +21,14 @@ public sealed class CollectorClient : IDisposable
     private readonly HttpClient _http;
     private readonly string _token;
     private readonly GameNames? _names;
+    /// <summary>The last prices of each house, and what the Collector calls that version of them.</summary>
+    private readonly ConcurrentDictionary<int, (EntityTagHeaderValue Tag, IReadOnlyList<ItemPrice> Prices)> _prices = new();
 
     /// <summary><paramref name="names"/> fills in what the Collector has no name for.</summary>
     public CollectorClient(Uri address, string token, GameNames? names = null)
     {
         (_token, _names) = (token, names);
-        _http = new HttpClient { BaseAddress = address, Timeout = TimeSpan.FromSeconds(15) };
+        _http = new HttpClient(new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All }) { BaseAddress = address, Timeout = TimeSpan.FromSeconds(15) };
     }
 
     /// <summary>Accepts what people type: "server:8080" as well as "http://server:8080/".</summary>
@@ -59,10 +62,20 @@ public sealed class CollectorClient : IDisposable
         return await NameAsync(items => found with { Deals = [.. found.Deals.Select(d => GameNames.Name(d, items))] }, ct) ?? found;
     }
 
-    /// <summary>The newest price of everything listed in a house.</summary>
+    /// <summary>The newest price of everything listed in a house. Downloads nothing if they haven't changed since the last time.</summary>
     public async Task<IReadOnlyList<ItemPrice>> GetItemsAsync(int house, CancellationToken ct)
     {
-        var prices = await GetAsync<IReadOnlyList<ItemPrice>>($"/api/houses/{house}/items", ct);
+        using var request = new HttpRequestMessage(HttpMethod.Get, $"/api/houses/{house}/items");
+        var known = _prices.TryGetValue(house, out var last);
+        if (known) request.Headers.IfNoneMatch.Add(last.Tag);
+        using var response = await SendAsync(request, ct);
+        var prices = last.Prices;
+        if (!known || response.StatusCode != HttpStatusCode.NotModified)
+        {
+            prices = await ReadAsync<IReadOnlyList<ItemPrice>>(response, ct);
+            if (response.Headers.ETag is { } tag) _prices[house] = (tag, prices);
+            else _prices.TryRemove(house, out _);
+        }
         return await NameAsync<IReadOnlyList<ItemPrice>>(items => [.. prices.Select(p => GameNames.Name(p, items))], ct) ?? prices;
     }
 
@@ -113,8 +126,18 @@ public sealed class CollectorClient : IDisposable
     private async Task<T> AskAsync<T>(HttpMethod method, string path, HttpContent? content, CancellationToken ct)
     {
         using var request = new HttpRequestMessage(method, path) { Content = content };
+        using var response = await SendAsync(request, ct);
+        return await ReadAsync<T>(response, ct);
+    }
+
+    private async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    {
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _token);
-        using var response = await _http.SendAsync(request, ct);
+        return await _http.SendAsync(request, ct);
+    }
+
+    private static async Task<T> ReadAsync<T>(HttpResponseMessage response, CancellationToken ct)
+    {
         if (response.StatusCode == HttpStatusCode.Unauthorized) throw new WrongTokenException();
         if (!response.IsSuccessStatusCode) throw new BadAnswerException($"It answered with error {(int)response.StatusCode}.");
         try { return await response.Content.ReadFromJsonAsync<T>(CollectorJson.Options, ct) ?? throw new BadAnswerException("Its answer was empty."); }

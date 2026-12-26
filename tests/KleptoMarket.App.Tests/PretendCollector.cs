@@ -23,6 +23,9 @@ public sealed class PretendCollector : IAsyncDisposable
     public int StatusReads;
     public Opportunities Deals { get; set; } = new(0, []);
     public IReadOnlyList<ItemPrice> Items { get; set; } = [];
+    /// <summary>Names this version of the prices, as a Collector does. None by default.</summary>
+    public string? ItemsTag { get; set; }
+    public int ItemsSent { get; private set; }
     public IReadOnlyList<HistoryPoint> History { get; set; } = [];
     public string? DealsQuery { get; private set; }
     public bool DealsFail { get; set; }
@@ -55,7 +58,18 @@ public sealed class PretendCollector : IAsyncDisposable
             DealsQuery = request.QueryString.Value;
             return DealsFail ? Results.StatusCode(500) : Results.Json(Deals, CollectorJson.Options);
         });
-        _app.MapGet("/api/houses/{house:int}/items", () => Results.Json(Items, CollectorJson.Options));
+        _app.MapGet("/api/houses/{house:int}/items", (HttpContext context) =>
+        {
+            if (ItemsTag is not null && context.Request.Headers.IfNoneMatch == ItemsTag) return Results.StatusCode(304);
+            ItemsSent++;
+            if (ItemsTag is null) return Results.Json(Items, CollectorJson.Options);
+            context.Response.Headers.ETag = ItemsTag;
+            if (!context.Request.Headers.AcceptEncoding.ToString().Contains("gzip")) return Results.StatusCode(500); // the app must ask for the small one
+            context.Response.Headers.ContentEncoding = "gzip";
+            var small = new MemoryStream();
+            using (var gzip = new System.IO.Compression.GZipStream(small, System.IO.Compression.CompressionLevel.Fastest)) System.Text.Json.JsonSerializer.Serialize(gzip, Items, CollectorJson.Options);
+            return Results.Bytes(small.ToArray(), "application/json");
+        });
         _app.MapGet("/api/houses/{house:int}/items/{item:int}/history", () => Results.Json(History, CollectorJson.Options));
         _app.MapGet("/api/houses/{house:int}/items/{item:int}/sales", () => Results.Text(Samples.Text("item-sales"), "application/json"));
         _app.MapGet("/api/houses/{house:int}/items/{item:int}/depth", () => Results.Text(Samples.Text("item-depth"), "application/json"));
