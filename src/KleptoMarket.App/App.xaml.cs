@@ -60,7 +60,7 @@ public partial class App : Application
         _ = _main.ConnectAsync();
     }
 
-    private void UpdateTray() => _tray!.Show(_main!.Glow, $"KleptoMarket: {_main.AlertText ?? _main.Headline.Title}");
+    private void UpdateTray() => _tray!.Show(_main!.Glow, $"Klepto Market: {_main.AlertText ?? _main.Headline.Title}");
 
     private async void Quit(MainWindow window)
     {

@@ -4,6 +4,7 @@
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>KleptoMarket</AssemblyName>
+    <AssemblyTitle>Klepto Market</AssemblyTitle>
     <StartupObject>KleptoMarket.App.Program</StartupObject>
     <RootNamespace>KleptoMarket.App</RootNamespace>
     <ApplicationIcon>app.ico</ApplicationIcon>

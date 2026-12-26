@@ -12,6 +12,7 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="xunit.v3" />
     <ProjectReference Include="../../src/KleptoMarket.App/KleptoMarket.App.csproj" />
+    <Content Include="../../src/KleptoMarket.App/app.ico" Link="app.ico" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../samples/*.*" LinkBase="samples" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
