@@ -7,7 +7,7 @@ using KleptoMarket.App.Shell;
 
 namespace KleptoMarket.App.ViewModels;
 
-public enum Screen { Opportunities, Items, Favorites, Trades, Monitor, Settings }
+public enum Screen { Start, Opportunities, Items, Favorites, Trades, Monitor, Settings }
 
 /// <summary>Shared by the tray icon and the window's header. Gold wins, because it is the one worth acting on.</summary>
 public enum Glow { None, Blue, Gold, Grey }
@@ -21,6 +21,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     private readonly TimeProvider _time;
     private DateTimeOffset _previewUntil;
 
+    /// <summary>The website.</summary>
+    public Uri Site { get; }
+
     [ObservableProperty] public partial Headline Headline { get; private set; } = new(Mood.Quiet, false, "Starting", "");
     [ObservableProperty] public partial Glow Glow { get; private set; }
     /// <summary>Everything the banner says, for the tray icon.</summary>
@@ -31,6 +34,12 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [ObservableProperty] public partial string? PriceAlert { get; private set; }
     [ObservableProperty] public partial Screen Screen { get; set; }
     [ObservableProperty] public partial bool Animate { get; private set; }
+    [ObservableProperty] public partial bool HasKey { get; private set; }
+    /// <summary>What the button in the header says, or null when connecting wouldn't help or the screen has its own.</summary>
+    [ObservableProperty] public partial string? ConnectText { get; private set; }
+
+    /// <summary>The screens that are empty without an account say how to connect.</summary>
+    public bool NeedsKey => !HasKey && Screen is not (Screen.Start or Screen.Settings);
 
     public OpportunitiesViewModel Opportunities { get; }
     public PriceBook Prices { get; } = new();
@@ -41,6 +50,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public MonitorViewModel Monitor { get; }
     public UpdatesViewModel Updates { get; }
     public AddonViewModel Addon { get; }
+    public StartViewModel Start { get; }
     public SettingsViewModel SettingsScreen { get; }
 
     public AppSettings Settings
@@ -56,9 +66,10 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     }
 
     /// <summary><paramref name="onScreen"/> runs work on the window's own thread.</summary>
-    public MainViewModel(SettingsStore store, CollectorConnection connection, TimeProvider time, Action<Action> onScreen, IAppUpdates? updates = null, IAddonReleases? addon = null, Func<string?>? findGame = null, Func<string?>? runningGame = null)
+    public MainViewModel(SettingsStore store, CollectorConnection connection, TimeProvider time, Action<Action> onScreen, IAppUpdates? updates = null, IAddonReleases? addon = null, Func<string?>? findGame = null, Func<string?>? runningGame = null,
+        Uri? site = null, Action<Uri>? openPage = null)
     {
-        (_store, _connection, _time) = (store, connection, time);
+        (_store, _connection, _time, Site) = (store, connection, time, site ?? CollectorClient.Home);
         Settings = store.Load();
         Updates = new UpdatesViewModel(updates, time);
         Monitor = new MonitorViewModel(Updates);
@@ -69,10 +80,28 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Trades = new TradesViewModel(this, time);
         Addon = new AddonViewModel(this, addon, findGame, runningGame, time);
         connection.Names = new GameNames(() => Addon.Game);
+        Start = new StartViewModel(this, time, openPage);
         SettingsScreen = new SettingsViewModel(this);
         connection.Changed += _ => onScreen(Refresh);
-        if (Settings.ProtectedToken is null) Screen = Screen.Settings;
+        HasKey = SettingsStore.Unprotect(Settings.ProtectedToken) is not null;
+        Screen = HasKey ? Screen.Opportunities : Screen.Start;
         Refresh();
+    }
+
+    /// <summary>Connects with a key, and goes on to what comes after that.</summary>
+    public async Task UseKeyAsync(string key)
+    {
+        var connecting = SaveKeyAsync(key);
+        Start.Connected();
+        await connecting;
+    }
+
+    public Task SaveKeyAsync(string key)
+    {
+        Settings = Settings with { Server = null, ProtectedToken = SettingsStore.Protect(key) };
+        HasKey = true;
+        SettingsScreen.KeySaved();
+        return ConnectAsync();
     }
 
     public Task ConnectAsync()
@@ -83,7 +112,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Prices.Clear();
         Trades.Clear();
         Favorites.Reconnected();
-        return _connection.UseAsync(CollectorClient.ParseAddress(Settings.Server) ?? CollectorClient.Home, SettingsStore.Unprotect(Settings.ProtectedToken));
+        return _connection.UseAsync(CollectorClient.ParseAddress(Settings.Server) ?? Site, SettingsStore.Unprotect(Settings.ProtectedToken));
     }
 
     /// <summary>Also called every second or so to keep the times right.</summary>
@@ -92,7 +121,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         var now = _time.GetUtcNow();
         var headline = Headline.For(_connection.Current, now, _time.LocalTimeZone);
         if (now < _previewUntil) headline = new Headline(Mood.Quiet, true, "New data arriving", "This is a preview.");
+        else if (!HasKey && Start.Step == StartStep.Waiting) headline = new Headline(Mood.Problem, false, "Waiting for approval", "An administrator still has to let you in. The app connects by itself after that.");
         Headline = headline;
+        ConnectText = Screen == Screen.Start ? null : Start.InProgress ? "Back to connecting" : _connection.Current.State switch { LinkState.WrongToken => "Connect again", LinkState.NotSetUp when Screen != Screen.Settings => "Connect with Discord", _ => null };
         Glow = AlertText is not null ? Glow.Gold : headline.Working ? Glow.Blue : headline.Mood == Mood.Problem ? Glow.Grey : Glow.None;
         Monitor.Show(_connection.Current, now, _time.LocalTimeZone);
         _ = Updates.UpdateAsync(_connection.Current.Version);
@@ -104,6 +135,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         _ = Trades.UpdateAsync(_connection.Current, _connection.Client, now);
         _ = Items.UpdateAsync(_connection.Current, _connection.Client, now);
         _ = Addon.UpdateAsync(_connection.Current, now);
+        _ = Start.UpdateAsync(now);
     }
 
     /// <summary>A house's prices are only loaded while something shows them.</summary>
@@ -115,8 +147,11 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         return needed;
     }
 
+    partial void OnHasKeyChanged(bool value) => OnPropertyChanged(nameof(NeedsKey));
+
     partial void OnScreenChanged(Screen value)
     {
+        OnPropertyChanged(nameof(NeedsKey));
         if (SettingsScreen is not null) Refresh(); // not while starting up
     }
 

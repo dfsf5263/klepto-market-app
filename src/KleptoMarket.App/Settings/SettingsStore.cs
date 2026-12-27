@@ -11,6 +11,8 @@ public sealed record AppSettings
 {
     public string? Server { get; init; }
     public string? ProtectedToken { get; init; }
+    /// <summary>The secret of a request to connect that waits for an administrator, kept like the key.</summary>
+    public string? ProtectedRequest { get; init; }
     public bool Animate { get; init; } = true;
     public bool AlwaysOnTop { get; init; }
     public bool OpenWithGame { get; init; }

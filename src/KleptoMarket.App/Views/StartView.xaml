@@ -1,0 +1,59 @@
+<UserControl x:Class="KleptoMarket.App.Views.StartView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:KleptoMarket.App.ViewModels" xmlns:shell="clr-namespace:KleptoMarket.App.Shell">
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="Visible"/>
+    <Style x:Key="Title" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Text}"/><Setter Property="FontSize" Value="24"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="TextAlignment" Value="Center"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,0,0,10"/></Style>
+    <Style x:Key="Words" TargetType="TextBlock"><Setter Property="Foreground" Value="{StaticResource Text}"/><Setter Property="FontSize" Value="14"/><Setter Property="TextAlignment" Value="Center"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,0,0,10"/></Style>
+    <Style x:Key="Quiet" TargetType="TextBlock" BasedOn="{StaticResource Label}"><Setter Property="TextAlignment" Value="Center"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,0,0,10"/></Style>
+    <Style x:Key="LinkButton" TargetType="Button" BasedOn="{StaticResource NavButton}"><Setter Property="Foreground" Value="{StaticResource Muted}"/><Setter Property="HorizontalAlignment" Value="Center"/><Setter Property="Margin" Value="0"/></Style>
+    <Style x:Key="Problem" TargetType="TextBlock" BasedOn="{StaticResource Words}"><Setter Property="Foreground" Value="{StaticResource Gold}"/><Setter Property="Margin" Value="0,14,0,0"/><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style>
+  </UserControl.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Width="460" VerticalAlignment="Center" Margin="20,24">
+      <Image Source="{x:Static shell:Logo.Picture}" Width="84" Height="84" Margin="0,0,0,16"/>
+
+      <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Step}" Value="{x:Static vm:StartStep.Welcome}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+        <TextBlock Style="{StaticResource Title}" Text="Welcome to Klepto Market"/>
+        <TextBlock Style="{StaticResource Words}" Text="Auction house deals and prices for WoW Forever, beside your game."/>
+        <Button Style="{StaticResource DiscordButton}" Content="Connect with Discord" Command="{Binding ConnectCommand}" HorizontalAlignment="Center" Margin="0,12,0,12"/>
+        <TextBlock Style="{StaticResource Quiet}" Text="Your browser opens so you can sign in. New members are let in by an administrator."/>
+        <Button Style="{StaticResource LinkButton}" Content="I already have a key" Command="{Binding HaveKeyCommand}"/>
+      </StackPanel>
+
+      <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Step}" Value="{x:Static vm:StartStep.Allow}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+        <TextBlock Style="{StaticResource Title}" Text="Finish in your browser"/>
+        <TextBlock Style="{StaticResource Words}" Text="Sign in, check that the page shows this number, and click Allow."/>
+        <TextBlock Text="{Binding Number}" FontSize="48" FontWeight="Bold" Foreground="{StaticResource Gold}" TextAlignment="Center" Margin="0,6,0,14"/>
+        <TextBlock Style="{StaticResource Quiet}" Text="The app connects by itself after that."/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0"><Button Content="Open the page again" Command="{Binding OpenPageCommand}" Margin="0,0,8,0"/><Button Content="Cancel" Command="{Binding CancelCommand}"/></StackPanel>
+      </StackPanel>
+
+      <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Step}" Value="{x:Static vm:StartStep.Waiting}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+        <TextBlock Style="{StaticResource Title}" Text="Waiting for approval"/>
+        <TextBlock Style="{StaticResource Words}" Text="An administrator in the guild still has to let you in. The app connects by itself once they do."/>
+        <TextBlock Style="{StaticResource Quiet}" Text="You can close the window or restart your PC. The app keeps checking whenever it runs."/>
+        <Button Style="{StaticResource LinkButton}" Content="Start over" Command="{Binding CancelCommand}"/>
+      </StackPanel>
+
+      <StackPanel><StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Step}" Value="{x:Static vm:StartStep.Addon}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+        <TextBlock><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource Title}"><Setter Property="Text" Value="You're connected. Add the addon?"/><Style.Triggers><DataTrigger Binding="{Binding Addon.IsInstalled}" Value="True"><Setter Property="Text" Value="You're all set"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+        <TextBlock Style="{StaticResource Words}" Text="It shows prices and deals in the game, and records your auction house trades so you can see your profit."/>
+        <Border Style="{StaticResource Card}" Margin="0,8,0,14"><StackPanel>
+          <TextBlock Foreground="{StaticResource Up}" Text="&#x2713; WoW Forever found" Visibility="{Binding Addon.IsFound, Converter={StaticResource Visible}}"/>
+          <TextBlock Style="{StaticResource Label}" Text="{Binding Addon.Folder}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Addon.Folder}" Visibility="{Binding Addon.IsFound, Converter={StaticResource Visible}}"/>
+          <TextBlock Foreground="{StaticResource Gold}" Text="{Binding Addon.FolderProblem}" TextWrapping="Wrap"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+          <Button Content="Browse..." Click="BrowseForGame" HorizontalAlignment="Left" Margin="0,10,0,0"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers><DataTrigger Binding="{Binding Addon.IsFound}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+          <TextBlock Text="{Binding Addon.Status}" TextWrapping="Wrap" Margin="0,10,0,0" Visibility="{Binding Addon.IsFound, Converter={StaticResource Visible}}"/>
+        </StackPanel></Border>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+          <Button Content="Install the addon" Command="{Binding Addon.InstallCommand}" Margin="0,0,8,0"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource MainButton}"><Style.Triggers><DataTrigger Binding="{Binding Addon.IsInstalled}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+          <Button Content="Skip" Command="{Binding FinishCommand}"><Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="FontSize" Value="14"/><Style.Triggers><DataTrigger Binding="{Binding Addon.IsInstalled}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Button.Style></Button>
+          <Button Style="{StaticResource MainButton}" Content="See the deals" Command="{Binding FinishCommand}" Visibility="{Binding Addon.IsInstalled, Converter={StaticResource Visible}}"/>
+        </StackPanel>
+        <TextBlock Margin="0,12,0,0" Text="You can also do this later in Settings."><TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource Quiet}"><Style.Triggers><DataTrigger Binding="{Binding Addon.IsInstalled}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+      </StackPanel>
+
+      <TextBlock Style="{StaticResource Problem}" Text="{Binding Problem}"/>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -38,6 +38,10 @@ public sealed class PretendCollector : IAsyncDisposable
     public List<string> FavoriteChanges { get; } = [];
     public string? FavoritesRefused { get; set; }
     public bool FavoritesFail { get; set; }
+    /// <summary>What the website says about a request to connect. Null for a website without that.</summary>
+    public Func<string, ConnectAnswer>? Connect { get; set; }
+    public bool ConnectFails { get; set; }
+    public int ConnectAsked;
     public Uri Address => new(_app.Urls.Single());
 
     private PretendCollector(int port)
@@ -53,6 +57,12 @@ public sealed class PretendCollector : IAsyncDisposable
             if (context.Request.Path.StartsWithSegments("/api") && context.Request.Headers.Authorization != $"Bearer {Token}" && context.Request.Query["access_token"] != Token)
                 context.Response.StatusCode = 401;
             else await next();
+        });
+        _app.MapPost("/connect/key", async (HttpRequest request) =>
+        {
+            Interlocked.Increment(ref ConnectAsked);
+            var secret = (await request.ReadFromJsonAsync<Dictionary<string, string>>())!["secret"];
+            return Connect is null ? Results.Redirect("/version") : ConnectFails ? Results.StatusCode(503) : Results.Json(Connect(secret), CollectorJson.Options);
         });
         _app.MapGet("/version", () => Results.Json(new VersionInfo(Version, DataVersion, CollectorHealth.Ok), CollectorJson.Options));
         _app.MapGet("/api/status", () =>

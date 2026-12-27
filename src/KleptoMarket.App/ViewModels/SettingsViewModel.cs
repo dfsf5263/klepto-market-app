@@ -25,6 +25,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty] public partial bool ShowWowhead { get; set; }
 
     public AddonViewModel Addon => _main.Addon;
+    public StartViewModel Start => _main.Start;
 
     public SettingsViewModel(MainViewModel main)
     {
@@ -63,7 +64,7 @@ public sealed partial class SettingsViewModel : ObservableObject
     }
 
     /// <summary>Where a key is made.</summary>
-    [RelayCommand] private static void OpenKeyPage() => Process.Start(new ProcessStartInfo(new Uri(CollectorClient.Home, "/settings").AbsoluteUri) { UseShellExecute = true });
+    [RelayCommand] private void OpenKeyPage() => Process.Start(new ProcessStartInfo(new Uri(_main.Site, "/settings").AbsoluteUri) { UseShellExecute = true });
 
     /// <summary>Tries the key first. One that isn't accepted is not saved, so the one in use goes on working.</summary>
     [RelayCommand]
@@ -76,12 +77,20 @@ public sealed partial class SettingsViewModel : ObservableObject
             return;
         }
         KeyResult = "Checking...";
-        var (accepted, words) = await TryAsync(CollectorClient.Home, typed);
+        var (accepted, words) = await TryAsync(_main.Site, typed);
         KeyResult = words;
         if (!accepted) return;
-        _main.Settings = _main.Settings with { Server = null, ProtectedToken = SettingsStore.Protect(typed) };
-        (Key, HasSavedKey, UsesOwnServer) = ("", true, false);
-        await _main.ConnectAsync();
+        if (_main.HasKey) await _main.SaveKeyAsync(typed); // only a different key, so stay here
+        else await _main.UseKeyAsync(typed);
+    }
+
+    public void KeySaved() => (Key, HasSavedKey, UsesOwnServer) = ("", true, false);
+
+    /// <summary>For when the app can't get a key by itself.</summary>
+    public void AskForKey()
+    {
+        KeyResult = "Make a key on the website, copy it, and paste it here.";
+        _main.Screen = Screen.Settings;
     }
 
     /// <summary>Whether to save this key, and one plain sentence about it. While nothing can be reached the key is saved, because it may well be right.</summary>

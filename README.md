@@ -24,7 +24,13 @@ The item box comes from Wowhead's own embed script. It can be turned off in Sett
 
 Download `KleptoMarket-win-Setup.exe` from the [newest release](https://github.com/dfsf5263/klepto-market-app/releases/latest) and run it. Windows warns that the publisher is unknown, because the app isn't signed: choose **More info**, then **Run anyway**.
 
-Then make an app key on the website, under **Settings**, and paste it into **Settings** in the app.
+The app then takes you through the rest:
+
+1. Click **Connect with Discord**. Your browser opens the website, where you sign in.
+2. Check that the page shows the same number as the app, and click **Allow**. New members also have to be let in by an administrator, and the app connects by itself once they are.
+3. Click **Install the addon**, or skip it. You can also do that later in **Settings**.
+
+An account has one app key, so connecting a second PC disconnects the first. Instead of connecting, you can make a key on the website, under **Settings**, and paste it into **Settings** in the app.
 
 The app looks for a new version at startup and once a day. When one is ready, a button appears at the top of the window. It never restarts by itself.
 

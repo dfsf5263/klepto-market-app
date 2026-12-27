@@ -128,7 +128,7 @@ public sealed class ScreenTests
         try
         {
             await using var main = new MainViewModel(new SettingsStore(folder), new CollectorConnection(TimeProvider.System), TimeProvider.System, work => work());
-            Assert.Equal((Screen.Settings, Glow.Grey), (main.Screen, main.Glow)); // nothing set up yet
+            Assert.Equal((Screen.Start, Glow.Grey), (main.Screen, main.Glow)); // nothing set up yet
             main.PreviewWorking();
             Assert.Equal(Glow.Blue, main.Glow);
             main.Alert("A deal");
